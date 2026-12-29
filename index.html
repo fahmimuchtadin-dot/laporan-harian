@@ -78,7 +78,10 @@
   --dur-fast:120ms;
   --dur-base:180ms;
   --dur-slow:280ms;
+  --dur-press:100ms;
   --ease:cubic-bezier(.2,.7,.3,1);
+  /* Kurva "pop" dengan sedikit overshoot untuk elemen yang membuka */
+  --ease-spring:cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ---- Layout ---- */
   --page-max:520px;
@@ -1263,6 +1266,47 @@ form.card fieldset legend{
 .usr{display:flex;align-items:center;gap:var(--sp-3)}
 .cc{display:flex;align-items:center;gap:var(--sp-2)}
 
+/* ============================================================
+   INTERACTION — tactile press + masuk/keluar yang halus
+   Lapisan tambahan di atas komponen. Tidak mengubah logika.
+   ============================================================ */
+
+/* 1. Efek tekan tombol (tactile click) ---------------------- */
+/* Highlight biru bawaan browser mobile dihapus di semua elemen. */
+html{-webkit-tap-highlight-color:transparent}
+button,a,summary,label,.kc,.kh .back,.menu,.opt,.sel,.ni,input,select,textarea{
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* Semua kontrol yang bisa ditekan ikut "turun" 5% saat ditekan.
+   Transisi masuk 100ms (cepat), keluar pakai --ease supaya terasa memantul balik. */
+button,.kc,.kh .back,.menu,.sel,.opt,
+.chips span,.moods span,.kids button,.pills button{
+  transition:transform var(--dur-fast) var(--ease),
+             background var(--dur-fast) var(--ease),
+             border-color var(--dur-fast) var(--ease),
+             color var(--dur-fast) var(--ease);
+}
+button:active:not(:disabled),
+.kc:active,.kh .back:active,.menu:active,.sel:active,.opt:active,
+.chips span:active,.moods span:active,.kids button:active,.pills button:active{
+  transform:scale(.95);
+  transition-duration:var(--dur-press);
+}
+/* Kartu anak (tombol besar) sedikit lebih lembut supaya tidak "melompat".
+   Selector button.kc menang atas button:active:not(:disabled). */
+button.kc:active:not(:disabled){transform:scale(.985)}
+
+/* 2. Toast: muncul naik, tidak mengagetkan ------------------- */
+.toast[hidden]{display:none}
+.toast .pop{
+  animation:toastIn .28s var(--ease-spring) both;
+}
+@keyframes toastIn{
+  from{opacity:0;transform:translateY(10px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{
     animation-duration:.001ms !important;
@@ -1401,6 +1445,35 @@ dialog.lap .tag{background:var(--cream-100)}
   transition:transform var(--dur-base) var(--ease);
 }
 .hari[open] > .haris::after{transform:rotate(-135deg)}
+
+/* 3. Dialog / bubble: backdrop fade + konten pop ------------ */
+dialog.lap{
+  /* transform awal untuk animasi masuk */
+  transform:scale(.85) translateY(15px);
+  opacity:0;
+  transition:transform .35s var(--ease-spring),
+             opacity .35s var(--ease-spring);
+}
+dialog.lap.in{
+  transform:scale(1) translateY(0);
+  opacity:1;
+}
+dialog.lap::backdrop{
+  background:rgba(13,36,54,.42);
+  opacity:0;
+  transition:opacity .35s var(--ease);
+}
+dialog.lap[open]::backdrop{opacity:1}
+/* Saat menutup (kelas .closing ditambahkan JS) animasi berjalan
+   sebelum elemen benar-benar dihapus dari layar. */
+dialog.lap.closing,
+dialog.lap.in.closing{
+  transform:scale(.9) translateY(10px);
+  opacity:0;
+  transition:transform .2s var(--ease),
+             opacity .2s var(--ease);
+}
+dialog.lap.closing::backdrop{opacity:0;transition:opacity .2s var(--ease)}
 
 </style>
 <style id="faces">
@@ -1952,8 +2025,26 @@ const bukaDetail=hari=>{
  const tgl=hari.querySelector('.hmid b'),waktu=hari.querySelector('.haris time');
  d.querySelector('.lapHead h3').textContent=tgl?tgl.textContent:'';
  d.querySelector('.lapHead time').textContent=waktu?waktu.textContent:'';
- if(typeof d.showModal==='function'){d.showModal();d.focus()}
+ if(typeof d.showModal==='function'){
+  d.classList.remove('closing');
+  d.showModal();
+  /* State awal sudah di-set CSS (opacity:0, scale .85). Paksa reflow
+     supaya browser sempat melukis state itu, lalu .in memicu transisi. */
+  void d.offsetWidth;
+  d.classList.add('in');
+  d.focus();
+ }
  else d.setAttribute('open','');
+};
+/* Tutup beranimasi: tandai .closing supaya CSS memutar animasi keluar,
+   lalu dialog benar-benar ditutup setelah durasinya selesai. */
+const tutupDetail=d=>{
+ if(!d||!d.open||d.classList.contains('closing'))return;
+ const selesai=()=>{d.classList.remove('closing');d.close();d.classList.remove('in')};
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){selesai();return}
+ d.classList.add('closing');
+ const dur=200;let t=setTimeout(selesai,dur+60);
+ d.addEventListener('transitionend',e=>{if(e.propertyName==='opacity'&&e.target===d){clearTimeout(t);selesai()}},{once:true});
 };
 document.addEventListener('click',e=>{
  const s=e.target.closest('.hari > .haris');
@@ -1963,10 +2054,14 @@ document.addEventListener('click',e=>{
  else bukaDetail(hari);
 });
 document.addEventListener('click',e=>{
- if(e.target.closest('#lapDlg .tutup')){const d=D();if(d&&d.open)d.close()}
+ if(e.target.closest('#lapDlg .tutup')){tutupDetail(D())}
 });
 const d=D();
-if(d)d.addEventListener('click',e=>{if(e.target===d)d.close()});
+if(d){
+ d.addEventListener('click',e=>{if(e.target===d)tutupDetail(d)});
+ /* ESC: cegah close instan bawaan, ganti dengan versi beranimasi. */
+ d.addEventListener('cancel',e=>{e.preventDefault();tutupDetail(d)});
+}
 })();
 </script>
 <script id="judul">

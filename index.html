@@ -903,7 +903,53 @@ svg[data-mood="Kesal"]>*{display:none}
 <nav class="nav" id="nav" hidden aria-label="Menu utama"></nav>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="toast" id="picker" hidden></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style id="rapih">
+/* Perapian: hanya tampilan. Hapus blok ini untuk kembali ke versi lama. */
+:root{--bg:#eef5fa;--card:#fff;--line:#dbe6ee;--line-2:#c3d5e3;--soft:#f2f7fb;--on-bg:#14324a;--on-bg-mute:#55718a;--pri:#1f6f9f;--pri-dark:#1f6f9f;--pri-ink:#fff;--navy:#1f6f9f;--sh-card:0 1px 2px rgba(20,50,74,.08)}
+html,body,body.lg,body:not(.lg){background:var(--bg)!important}
+body::before{display:none!important}
+.card,.stats div,.streak,#cards .mp{border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-card)}
+.card{margin-bottom:12px}
+.card:hover,.kc:hover{box-shadow:0 3px 10px rgba(20,50,74,.12);transform:none}
+.streak{background:#e3f0f9}
+.kg{gap:12px}
+.kc{border:0;border-radius:14px;box-shadow:none;filter:none;min-height:140px;padding:14px}
+.kc::after{display:none}
+.bar{height:6px;border:0}.pb div{height:8px}.bar i::after,.pb i::after{display:none}
+.kh{border-radius:0 0 16px 16px;box-shadow:none;filter:none}
+input,select,textarea,.sel{background:#fff;border:1px solid var(--line-2);border-radius:10px;box-shadow:none}
+input:hover,select:hover,textarea:hover{background:#fff}
+.primary,.primary:active,.primary:hover{text-transform:none;letter-spacing:0;border-radius:10px;box-shadow:none;transform:none}
+.primary[disabled]{background:var(--pri);box-shadow:none}
+.pills button,.sm,.kids button,.opt,.rx,.chips span,.moods span,.tag,.pic{border-width:1px;border-style:solid;border-color:var(--line-2);border-radius:10px;box-shadow:none}
+.tag{border-radius:99px;border-color:var(--line)}
+.kids button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);box-shadow:none}
+.chips input:checked+span,.moods input:checked+span,.opt[aria-checked=true],.rx[aria-pressed=true]{border-color:var(--pri);background-color:#e3f0f9;box-shadow:inset 0 0 0 1px var(--pri)}
+fieldset{border-top:1px solid var(--line)}.menu{border-top-width:1px}
+.nav{box-shadow:none;border-top:1px solid var(--line)}
+.nav button{border-radius:10px;font-size:11.5px}
+.av{box-shadow:none;border:1px solid var(--line)}
+.st{font-size:17px;margin:22px 0 10px}.st::before{display:none}
+body::after{display:none}
+#main>*,.wkc>*,.ulist>*,.pics>*{animation:none}
+@media(min-width:900px){.nav{border-top:0;border-right:1px solid var(--line)}}
+</style>
+<style id="arah">html,body,body.lg,body:not(.lg){background:#fff!important}
+.card,.card:hover{background:none;border:0;border-bottom:2px solid #14324a;border-radius:0;box-shadow:none;padding:4px 0 18px}
+.ring{width:84px;height:84px}
+.st{text-transform:none;font-size:14px;color:#55718a;margin:18px 0 0}
+.kg{display:block}
+.kc,.kc:hover{display:grid;grid-template-columns:58px 1fr;column-gap:14px;width:100%;min-height:0;background:none!important;color:#14324a!important;border-bottom:1px solid #dbe6ee;border-radius:0;box-shadow:none;padding:16px 0}
+.kc svg{grid-row:1/6;width:58px;height:auto;align-self:center;background:#cfe6f7;border-radius:50%;padding:6px}
+.kc h3{margin:0;font-size:19px}.kc .bar{background:#e3edf4;margin:6px 0 2px;color:#1f6f9f!important}
+.kc svg{width:58px!important;height:58px!important;padding:0}
+.kh{background:#fff!important;color:#14324a!important;border-bottom:2px solid #14324a;border-radius:0;padding-left:16px}
+.kh .back{background:#fff;border:1px solid #c3d5e3}
+.stats{gap:0;border-bottom:1px solid #dbe6ee}
+.stats div{background:none;border:0;box-shadow:none;border-radius:0}
+.nod{background:#f2f7fb}
+.pg{max-width:none}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <script>
 // ISI DUA BARIS INI (lihat PANDUAN.md). Kunci anon boleh publik; kunci service_role JANGAN dipakai di sini.

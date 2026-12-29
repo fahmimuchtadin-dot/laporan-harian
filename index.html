@@ -971,7 +971,7 @@ input[type=file]{background:#fff!important;border:1px solid #c3d5e3!important}
 <style id="pil">
 html,body,body.lg,body:not(.lg){background:linear-gradient(170deg,#d5ecfa 0%,#eef6fb 35%,#e2eef8 100%) fixed!important}
 .hi{flex-wrap:wrap}.hi .av{width:56px;height:56px}.hi h2{font-size:19px;font-weight:600}
-.hi::after{content:'Ayo catat hari ini dengan baik';flex-basis:100%;font:400 34px/1.18 Inter,sans-serif;letter-spacing:-.02em;color:#14324a;max-width:300px;margin-top:8px}
+.hi::after{content:attr(data-judul);flex-basis:100%;font:400 34px/1.18 Inter,sans-serif;letter-spacing:-.02em;color:#14324a;max-width:100%;margin-top:8px;text-wrap:balance}
 .hi+.card,.hi+.card:hover{background:rgba(255,255,255,.65)!important;border:1.5px solid #fff!important;border-radius:26px;padding:20px;box-shadow:0 8px 24px rgba(31,90,130,.08)}
 .ring{width:96px;height:96px;box-shadow:0 0 0 7px #fff;margin:7px}.ring b{width:70px;height:70px;background:#336699;color:#fff;border:0;font-size:20px}
 .st{font-size:20px;color:#14324a;margin:22px 0 12px}
@@ -1490,6 +1490,11 @@ addEventListener('popstate',()=>{if(buka()){riwayat=false;tutup()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')tutup()});
 new MutationObserver(rapikan).observe(document.getElementById('main'),{childList:true});
 })();
+</script>
+<script id="judul">
+(()=>{const m=document.getElementById('main'),isi=()=>{const h=m.querySelector('.hi');if(!h||!me)return;
+const n=kids().map(k=>k.nama);h.dataset.judul='Yuk cek perkembangan '+(n.length===1?n[0]:n.length===2?n.join(' dan '):n.length?'anak-anak':'anak')};
+new MutationObserver(isi).observe(m,{childList:true});isi()})();
 </script>
 </body>
 </html>

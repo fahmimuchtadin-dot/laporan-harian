@@ -998,6 +998,22 @@ input:focus,textarea:focus{border-color:#336699!important}
 .nav [aria-current=page],.nav [aria-current=page]:hover{background:#336699!important;color:#fff!important}
 }
 </style>
+<style id="animasi">
+*{-webkit-tap-highlight-color:transparent}
+button,.primary,summary,[data-act]{transition:transform .1s ease,background-color .2s,color .2s!important}
+button:not(:disabled):active,.primary:not(:disabled):active,summary.haris:active,summary.wk:active{transform:scale(.95)!important}
+/* pop-up */
+.toast,#tirai{transition:opacity .35s ease,visibility 0s linear 0s}
+.toast[hidden],#tirai[hidden],#tirai.menutup{display:grid!important;opacity:0!important;visibility:hidden!important;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
+.toast .pop{animation:masuk .35s cubic-bezier(.34,1.56,.64,1)!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+.toast[hidden] .pop{animation:none!important;transform:scale(.85) translateY(15px);opacity:0}
+@keyframes masuk{from{transform:scale(.85) translateY(15px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+/* bubble laporan harian */
+.hari[open]>.harib{animation:masukb .35s cubic-bezier(.34,1.56,.64,1)!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+.hari[open]>.harib.menutup{animation:none!important;transform:translate(-50%,-50%) translateY(15px) scale(.85)!important;opacity:0;pointer-events:none}
+@keyframes masukb{from{transform:translate(-50%,-50%) translateY(15px) scale(.85);opacity:0}to{transform:translate(-50%,-50%) translateY(0) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.toast .pop,.hari[open]>.harib{animation:none!important;transition:none}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <script>
@@ -1480,7 +1496,9 @@ const t=document.getElementById('tirai'),buka=()=>document.querySelector('.hari[
 let riwayat=false;
 const rapikan=()=>{const a=!!buka();t.hidden=!a;document.body.style.overflow=a?'hidden':'';
  if(!a&&riwayat){riwayat=false;history.back()}};
-const tutup=()=>{const h=buka();if(h)h.open=false;rapikan()};
+const tutup=()=>{const h=buka();if(!h)return rapikan();const b=h.querySelector('.harib');if(b.classList.contains('menutup'))return;
+ b.classList.add('menutup');t.classList.add('menutup');
+ setTimeout(()=>{h.open=false;b.classList.remove('menutup');t.classList.remove('menutup');rapikan()},350)};
 document.addEventListener('toggle',e=>{const h=e.target;if(!h.matches||!h.matches('.hari'))return;
  if(h.open){const b=h.querySelector('.harib');if(!b.querySelector('.tutup')){const x=document.createElement('button');x.type='button';x.className='tutup';x.textContent='×';x.setAttribute('aria-label','Tutup');x.onclick=tutup;b.prepend(x)}
   if(!riwayat){riwayat=true;history.pushState({bubble:1},'')}}

@@ -961,7 +961,14 @@ body::after{display:none}
 .hari{border-bottom:1px solid #dbe6ee}
 .haris{padding:16px 2px;gap:14px}
 .harib .card{padding:4px 0 18px;border:0}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</style><style id="bugfix">
+input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea{background:#fff!important;border:1px solid #c3d5e3!important;box-shadow:none!important}
+input:focus,textarea:focus{border-color:#1f6f9f!important;box-shadow:0 0 0 3px rgba(31,111,159,.2)!important}
+.lgw2 .fld input{border:0!important;box-shadow:none!important;background:transparent!important}
+.chips input:checked+span{color:#0e3550!important}
+input[type=file]{background:#fff!important;border:1px solid #c3d5e3!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <script>
 // ISI DUA BARIS INI (lihat PANDUAN.md). Kunci anon boleh publik; kunci service_role JANGAN dipakai di sini.
@@ -1395,6 +1402,36 @@ async function boot(){
  catch(_){}
  splash(false);render()}
 boot();
+</script>
+<style id="efek">
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(20,50,74,.22);display:grid;place-items:center;z-index:30;transform:translateY(-60px);transition:transform .25s;pointer-events:none}
+#ptr i{width:20px;height:20px;border-radius:50%;border:3px solid #1f6f9f;border-top-color:transparent}
+#ptr.muat i{animation:putar .7s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+.nav button{position:relative;transition:transform .15s,color .2s}
+.nav button:active{transform:scale(.9)}
+@media(max-width:899px){.nav::after{content:'';position:absolute;top:-1px;height:3px;width:32px;border-radius:0 0 4px 4px;background:#1f6f9f;left:calc((var(--i,0) + .5) * 100% / var(--n,4));margin-left:-16px;transition:left .35s cubic-bezier(.34,1.4,.64,1)}}
+@media(prefers-reduced-motion:reduce){.nav::after,#ptr{transition:none}}
+</style>
+<div id="ptr" aria-hidden="true"><i></i></div>
+<script>
+(()=>{
+const nav=$('#nav'),p=document.getElementById('ptr'),ic=p.firstChild;
+const geser=()=>{const b=[...nav.children],i=b.findIndex(x=>x.getAttribute('aria-current')==='page');if(i<0)return;nav.style.setProperty('--n',b.length);nav.style.setProperty('--i',i)};
+new MutationObserver(geser).observe(nav,{childList:true});geser();
+let y0=null,d=0,sibuk=false;
+const taruh=v=>p.style.transform=`translateY(${v}px)`;
+addEventListener('touchstart',e=>{d=0;y0=!sibuk&&me&&page!=='form'&&scrollY<=0&&e.touches.length===1&&!e.target.closest('.toast')?e.touches[0].clientY:null},{passive:true});
+addEventListener('touchmove',e=>{if(y0===null)return;d=Math.max(0,e.touches[0].clientY-y0);p.style.transition='none';taruh(Math.min(d*.5,80)-60);ic.style.transform=`rotate(${d*2}deg)`},{passive:true});
+const lepas=async e=>{if(y0===null)return;y0=null;p.style.transition='';ic.style.transform='';
+ if(d<130||e.type==='touchcancel'){taruh(-60);return}
+ sibuk=true;p.classList.add('muat');taruh(16);
+ try{const{error}=await sb.from('anak').select('id').limit(1);if(error||!await loadAll())throw 0;render()}
+ catch(_){toast('Gagal memuat ulang. Periksa koneksi internet.',true)}
+ sibuk=false;p.classList.remove('muat');taruh(-60)};
+addEventListener('touchend',lepas);addEventListener('touchcancel',lepas);
+})();
 </script>
 </body>
 </html>

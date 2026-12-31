@@ -1035,8 +1035,11 @@ let reports=[];
 let me=null,page='home',selKid=null,pending=[],editId=null,editKid=null,selWeek=null,selMon=null,editLap=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inisial=n=>esc((n.replace(/^(pak|bapak|bu|ibu|kak)\s+/i,'')[0]||'?').toUpperCase());
 const fmt=d=>new Date(d+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());
+const hariIni=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());
+let today=hariIni();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=hariIni();if(t===today)return;today=t;if(me&&page!=='form')render()});
 const IC={kid:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5q4 3.5 8 0"/><path d="M9 10h.01M15 10h.01"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',chart:'<path d="M4 20v-8M10 20V5M16 20v-6M21 20H3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 5a3.5 3.5 0 0 1 0 6.5M19 15c2 .7 3 2.3 3 5"/>'};
 const V3=[['home','Beranda','home'],['prog','Progres','chart'],['prof','Profil','user']];
 const NAV={admin:[['user','Pengguna','users'],['anak','Anak','kid'],['prof','Profil','user']],pendamping:[['home','Beranda','home'],['form','Isi','plus'],['prog','Progres','chart'],['prof','Profil','user']],ortu:V3,wali:V3};
@@ -1054,7 +1057,7 @@ function chips(name,list,def){return `<div class="chips">${list.map(v=>`<label><
 function repCard(r){const k=KIDS.find(x=>x.id===r.anak);
  return `<article class="card"><div class="rep-head"><h3>${esc(k.nama)}</h3><time>${fmt(r.tgl)}</time></div>${r.bintang?`<div class="bt">${star(18)}${esc(r.bintang)}</div>`:''}
  <div class="sec"><h4>Kegiatan belajar</h4>${r.mapel.map(m=>mapelKartu(r,m)).join('')}</div>
- <div class="sec"><h4>Observasi harian</h4><div class="tags"><span class="tag" style="display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 4px">${face(r.mood,28)}Suasana hati: ${esc(r.mood)}</span><span class="tag">Fokus ${r.fokus}/5</span></div><p><b>Sosial:</b> ${esc(r.sosial)}</p><p><b>Kemandirian:</b> ${esc(r.mandiri)}</p><p><b>Catatan:</b> ${esc(r.catO)}</p></div>
+ <div class="sec"><h4>Observasi harian</h4><div class="tags"><span class="tag" style="display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 4px">${face(r.mood,28)}Suasana hati: ${esc(r.mood)}</span><span class="tag">Fokus ${r.fokus}/5</span></div>${[["Sosial",r.sosial],["Kemandirian",r.mandiri],["Catatan",r.catO]].map(([t,v])=>`<div class="obs"><small>${t}</small><p>${esc(v)}</p></div>`).join("")}</div>
  ${r.foto.length&&exp(r)<=today?gone(r):r.foto.length?`<div class="sec"><h4>Dokumentasi</h4><div class="pics">${r.foto.map(f=>`<figure class="pic" style="margin:0">${f.src?`<img src="${f.src}" alt="${esc(f.cap)}">`:`<div class="ph2" aria-hidden="true">▣</div>`}<div>${esc(f.cap)}</div></figure>`).join('')}</div><small class="gn">Foto dihapus otomatis ${fmt(exp(r))}.</small></div>`:''}${rxBlok(r)}${me&&me.role==='pendamping'&&r.by===me.id?`<button class="sm" style="margin-top:12px" data-act="editlap" data-id="${r.id}">Ubah laporan</button>`:''}</article>`}
 function pet(c,s){const b=c==='none'?'':`<path d="M4 98V56Q4 18 60 18Q116 18 116 56V98Z" fill="${c}"/>`;return `<svg viewBox="0 0 120 100" width="${s}" height="${Math.round(s*5/6)}" aria-hidden="true">${b}<ellipse cx="55" cy="13" rx="8" ry="5.5" fill="#fffbe9"/><ellipse cx="65" cy="10" rx="6" ry="4.5" fill="#fffbe9"/><g fill="none" stroke="#3b4170" stroke-width="4.5" stroke-linecap="round"><path d="M26 33Q36 26 48 33"/><path d="M72 33Q84 26 94 33"/></g><circle cx="35" cy="60" r="23" fill="#fff"/><circle cx="85" cy="60" r="23" fill="#fff"/><circle cx="37" cy="62" r="13" fill="#3b4170"/><circle cx="83" cy="62" r="13" fill="#3b4170"/><circle cx="32" cy="56" r="4.5" fill="#fff"/><circle cx="78" cy="56" r="4.5" fill="#fff"/><circle cx="55" cy="92" r="2.2" fill="#3b4170"/><circle cx="65" cy="92" r="2.2" fill="#3b4170"/></svg>`}
 const eyes2=()=>`<svg viewBox="0 0 70 38" width="64" height="35" aria-hidden="true"><g fill="none" stroke="#3b4170" stroke-width="3" stroke-linecap="round"><path d="M6 8Q16 2 27 8"/><path d="M43 8Q54 2 64 8"/></g><circle cx="19" cy="23" r="13" fill="#fff"/><circle cx="51" cy="23" r="13" fill="#fff"/><circle cx="20" cy="24" r="7.5" fill="#3b4170"/><circle cx="50" cy="24" r="7.5" fill="#3b4170"/><circle cx="17" cy="21" r="2.6" fill="#fff"/><circle cx="47" cy="21" r="2.6" fill="#fff"/></svg>`;
@@ -1099,7 +1102,7 @@ function cardInput(e){const el=e.target,box=el.closest&&el.closest('.mp');if(!bo
 const RX={dibaca:{e:'\u{1F44D}',t:'Sudah saya baca'},terima:{e:'\u2764\uFE0F',t:'Terima kasih'},bangga:{e:'\u{1F31F}',t:'Bangga'},hebat:{e:'\u{1F44F}',t:'Hebat'},semangat:{e:'\u{1F4AA}',t:'Semangat terus'},tanya:{e:'\u{1F64B}',t:'Ada yang ingin ditanyakan'}};
 function rxBlok(r){const k=r.rx&&RX[r.rx.k];let h='';
  if(k)h+=`<div class="prx"><span class="rxi" aria-hidden="true" style="background-image:var(--f-r-${r.rx.k})"></span> Orang tua: ${k.t} · ${esc(shd(r.rx.t))}</div>`;
- else if(me&&me.role!=='ortu')h+='<div class="gn" style="margin-top:8px">Belum dicek orang tua</div>';
+ else if(me&&me.role!=='ortu')h+='<div class="blm"><span aria-hidden="true">◷</span> Belum dicek orang tua</div>';
  if(me&&me.role==='ortu')h+=`<div style="margin-top:8px"><button class="sm" data-act="rxbuka" data-id="${r.id}">${k?'Ubah reaksi':'Sudah saya cek'}</button></div>`;
  return h?`<div class="sec">${h}</div>`:''}
 const cek='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1d4a73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1107,7 +1110,7 @@ const shd=iso=>new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'sh
 function prTools(r,m){if(!(me&&me.role==='pendamping'&&r.by===me.id&&m.id))return '';
  return `<div style="margin-top:8px"><button class="sm" data-act="prselesai" data-id="${m.id}">${m.selesai?'Batalkan status selesai':'Tandai selesai (sudah dikumpulkan)'}</button></div>`}
 function mapelKartu(r,m){const[bg,fg]=mc(m.mapel),cp={'Tercapai':'ok','Sebagian':'mid','Belum tercapai':'low'}[m.capaian]||'mid';
- const cat=m.cat&&m.cat!=='-'?String(m.cat):'',long=cat.length>130,todo=m.pr&&!m.selesai;
+ const cat=m.cat&&m.cat!=='-'?String(m.cat):'',long=false,todo=m.pr&&!m.selesai;
  return `<details class="mpd" style="--c:${bg}"${r.mapel.length===1?' open':''}><summary class="mps"><span class="mpr"><span class="mpn" style="background:${bg};color:${fg}">${esc(m.mapel)}</span><span class="mpm">${esc(m.durasi)} mnt</span><span class="cap ${cp}"><i></i>${esc(m.capaian)}</span>${m.pr?`<span class="prm${todo?' todo':''}">PR</span>`:''}</span><span class="mpt">${esc(m.topik)}</span></summary><div class="mpb">${cat?`<div class="catw"><p class="cat${long?' clip':''}">${esc(cat)}</p>${long?'<button type="button" class="lnk" data-act="more">Selengkapnya</button>':''}</div>`:''}${prBlok(r,m)}</div></details>`}
 function prBlok(r,m){if(!m.pr)return '';
  return `<div class="prb ${m.selesai?'ok':'todo'}"><div class="prh"><span class="prl">PR</span>${m.tenggat?`<span class="prd">Kumpul ${esc(sh(m.tenggat))}</span>`:''}${m.selesai?`<span class="prok">${cek} Sudah dikumpulkan ${esc(shd(m.selesai))}</span>`:''}</div><div class="prt">${esc(m.pr)}</div>${prTools(r,m)}</div>`}
@@ -1142,18 +1145,18 @@ function loginView(){return `<div class="lgw2"><div class="lgi">
   <div class="demo">Lupa kode? Hubungi admin sekolah.</div>
  </form></div></div>`}
 function homeView(){const ks=kids(),done=ks.filter(k=>kr(k.id).some(r=>r.tgl===today)).length,p=ks.length?Math.round(done/ks.length*100):0;
- return `<div class="hi"><div class="av">${me.nama[0]}</div><div><h2>Halo, ${esc(me.nama)}</h2><small>${SUB[me.role]}${me.role==='wali'?me.kelas:''}</small></div></div>
+ return `<div class="hi"><div class="av">${inisial(me.nama)}</div><div><h2>Halo, ${esc(me.nama)}</h2><small>${SUB[me.role]}${me.role==='wali'?me.kelas:''}</small></div></div>
  <div class="card pg"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h3>Laporan hari ini</h3><small style="color:var(--mute)">${done} dari ${ks.length} anak sudah dilaporkan</small></div></div>
  <div class="st">${me.role==='wali'?'Anak di kelas '+me.kelas:me.role==='ortu'?'Anak saya':'Anak dampingan'}</div>
- ${ks.length?`<div class="kg">${ks.map(k=>{const c=kc(k.id),s=stat(k.id);return `<button class="kc" data-kid="${k.id}" style="background:${c.bg};color:${c.fg}">${eyes2()}<h3>${k.nama}</h3><small>Kelas ${k.kelas} · ${s.n} laporan</small><div class="bar" aria-hidden="true"><i style="width:${s.fokus}%"></i></div><small>Fokus rata-rata ${s.fokus}%</small></button>`}).join('')}</div>`:empty('Belum ada anak tertaut ke akun Anda. Hubungi admin sekolah.')}`}
+ ${ks.length?`<div class="kg">${ks.map(k=>{const c=kc(k.id),s=stat(k.id);return `<button class="kc" data-kid="${k.id}" style="background:${c.bg};color:${c.fg}">${eyes2()}<h3>${esc(k.nama)}</h3><small>Kelas ${esc(k.kelas)} · ${s.n} laporan</small><div class="bar" aria-hidden="true"><i style="width:${s.fokus}%"></i></div><small>Fokus rata-rata ${s.fokus}%</small></button>`}).join('')}</div>`:empty('Belum ada anak tertaut ke akun Anda. Hubungi admin sekolah.')}`}
 function kidView(){const k=KIDS.find(x=>x.id===selKid),c=kc(k.id),s=stat(k.id);
- return `<div class="kh" style="background:${c.bg};color:${c.fg}"><button class="back" data-page="home">‹ Beranda</button><h2>${k.nama}</h2><p>Kelas ${k.kelas}</p></div>
+ return `<div class="kh" style="background:${c.bg};color:${c.fg}"><button class="back" data-page="home">‹ Beranda</button><h2>${esc(k.nama)}</h2><p>Kelas ${esc(k.kelas)}</p></div>
  <div class="stats"><div><b>${s.n}</b><small>Laporan</small></div><div><b>${kr(k.id).filter(r=>r.tgl.startsWith(today.slice(0,7))).length}</b><small>Bulan ini</small></div><div><b>${s.fokus}%</b><small>Fokus</small></div></div>
  ${me.role==='pendamping'?'<button class="primary" style="margin:0 0 14px" data-page="form">Isi laporan hari ini</button>':''}
  ${prAktif(k.id)}${repList(kr(k.id))}`}
 function formPage(){const ks=kids();if(!ks.length)return empty('Belum ada anak tertaut ke akun Anda.');if(!ks.find(k=>k.id===selKid))selKid=ks[0].id;
  return `<h2 class="ph">${editLap?'Ubah laporan':'Isi laporan'}<small>${editLap?'Perbaiki isi laporan yang sudah disimpan':'Hanya untuk anak yang tertaut ke akun Anda'}</small></h2><form id="f" class="card" onsubmit="return false">
- <div class="gn" id="ds" aria-live="polite" style="margin:0 0 6px">Draf tersimpan otomatis di HP ini.</div><label for="anak">Anak yang didampingi</label><select id="anak">${ks.map(k=>`<option value="${k.id}" ${k.id===selKid?'selected':''}>${k.nama} (kelas ${k.kelas})</option>`).join('')}</select>
+ <div class="gn" id="ds" aria-live="polite" style="margin:0 0 6px">Draf tersimpan otomatis di HP ini.</div><label for="anak">Anak yang didampingi</label><select id="anak">${ks.map(k=>`<option value="${k.id}" ${k.id===selKid?'selected':''}>${esc(k.nama)} (kelas ${esc(k.kelas)})</option>`).join('')}</select>
  <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${today}">${editLap?'':'<button type="button" class="sm" style="margin-top:10px" data-act="salin">Salin dari laporan sebelumnya</button>'}
  <div class="fcols"><fieldset><legend>Kegiatan belajar</legend><div id="cards"></div><button type="button" class="sm" data-act="addmapel">+ Tambah mata pelajaran</button></fieldset>
  <fieldset><legend>Observasi harian</legend><label>Suasana hati</label>${moodPick()}<label>Tingkat fokus</label>${chips('fokus',['1','2','3','4','5'],'3')}
@@ -1173,14 +1176,14 @@ function progView(){const ks=kids();if(!ks.length)return empty('Belum ada anak t
  let cal=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<div class="dy"><small>${d}</small></div>`).join('')+'<span></span>'.repeat(off);
  for(let d=1;d<=dim;d++){const dt=selMon+'-'+String(d).padStart(2,'0'),r=rs.find(q=>q.tgl===dt);cal+=`<div class="dy">${r?face(r.mood,42):'<span class="nod"></span>'}<small>${d}</small></div>`}
  const B=(t,v,c)=>`<div class="pb"><span>${t}</span><div><i style="width:${v}%;background:${c}"></i></div><span>${v}%</span></div>`;
- return `<h2 class="ph">Progres<small>Pilih bulan untuk melihat ringkasannya</small></h2>${ks.length>1?`<div class="kids">${ks.map(k=>`<button data-kid2="${k.id}" aria-pressed="${k.id===selKid}">${k.nama}</button>`).join('')}</div>`:''}
+ return `<h2 class="ph">Progres<small>Pilih bulan untuk melihat ringkasannya</small></h2>${ks.length>1?`<div class="kids">${ks.map(k=>`<button data-kid2="${k.id}" aria-pressed="${k.id===selKid}">${esc(k.nama)}</button>`).join('')}</div>`:''}
  <div class="kids" role="group" aria-label="Pilih bulan">${ms.map(m=>`<button data-mo="${m}" aria-pressed="${m===selMon}">${lbl(m)}</button>`).join('')}</div>
  <div class="card"><h3>${nm(selMon)}</h3><small style="color:var(--mute)">${filled} hari ada laporan · ${n} laporan</small><div class="wstrip">${cal}</div></div>
- ${(()=>{const g={};rs.forEach(r=>r.mapel.forEach(m=>{const o=g[m.mapel]=g[m.mapel]||{n:0,t:0,mnt:0};o.n++;o.mnt+=(+m.durasi||0);if(m.capaian==='Tercapai')o.t++}));const k=MAPEL.concat('Lainnya').filter(x=>g[x]);return k.length?`<div class="card"><h3>Per mata pelajaran</h3>${k.map(x=>{const o=g[x],pc=Math.round(o.t/o.n*100),[bg]=mc(x);return `<div class="pb" style="grid-template-columns:130px 1fr 42px"><span>${x}</span><div><i style="width:${pc}%;background:${bg}"></i></div><span>${pc}%</span></div><small style="color:var(--mute);display:block;margin:-6px 0 6px">${o.n} kali · ${o.mnt} menit · capaian tercapai</small>`}).join('')}</div>`:''})()}
+ ${(()=>{const g={};rs.forEach(r=>r.mapel.forEach(m=>{const o=g[m.mapel]=g[m.mapel]||{n:0,t:0,mnt:0};o.n++;o.mnt+=(+m.durasi||0);if(m.capaian==='Tercapai')o.t++}));const k=MAPEL.concat('Lainnya').filter(x=>g[x]);return k.length?`<div class="card"><h3>Per mata pelajaran</h3>${k.map(x=>{const o=g[x],pc=Math.round(o.t/o.n*100),[bg]=mc(x);return `<div class="pb" style="grid-template-columns:130px 1fr 42px"><span>${x}</span><div><i style="width:${pc}%;background:${bg}"></i></div><span>${pc}%</span></div><small style="color:var(--mute);display:block;margin:-6px 0 6px">${o.n} kali · ${o.mnt} menit · ${o.t} dari ${o.n} tercapai</small>`}).join('')}</div>`:''})()}
  <div class="card"><h3>Bintang</h3>${(()=>{const c={};rs.forEach(r=>{if(r.bintang)c[r.bintang]=(c[r.bintang]||0)+1});const k=Object.keys(c);return k.length?`<div class="tags" style="margin-top:8px">${k.map(b=>`<span class="bt">${star(16)}${esc(b)} ×${c[b]}</span>`).join('')}</div>`:'<p style="color:var(--mute);margin:6px 0 0">Belum ada bintang di bulan ini.</p>'})()}</div>
  <div class="card"><h3>Per aspek</h3>${n?B('Fokus',fokus,'#9ccdf0')+B('Capaian',cap,'#5a9fdf')+B('Suasana hati',mood,'#336699'):'<p style="color:var(--mute)">Belum ada laporan di bulan ini.</p>'}<small style="color:var(--mute)">Capaian: persentase laporan berstatus tercapai. Suasana hati: persentase hari senang, ceria, atau tenang.</small></div>`}
 function profView(){const ks=kids(),n=me.role==='admin'?USERS.length:ks.reduce((a,k)=>a+kr(k.id).length,0);
- return `<div style="text-align:center;margin:10px 0 16px"><div class="av big">${me.nama[0]}</div><h2>${esc(me.nama)}</h2><small style="color:var(--mute)">${ROLE[me.role]}${me.role==='wali'?' · kelas '+me.kelas:''}</small></div>
+ return `<div style="text-align:center;margin:10px 0 16px"><div class="av big">${inisial(me.nama)}</div><h2>${esc(me.nama)}</h2><small style="color:var(--mute)">${ROLE[me.role]}${me.role==='wali'?' · kelas '+me.kelas:''}</small></div>
  <div class="stats" style="grid-template-columns:1fr 1fr"><div><b>${me.role==='admin'?USERS.length:ks.length}</b><small>${me.role==='admin'?'Pengguna':'Anak'}</small></div><div><b>${me.role==='admin'?KIDS.length:n}</b><small>${me.role==='admin'?'Anak terdaftar':'Laporan'}</small></div></div>
  <div class="card" style="padding:4px 14px"><button class="menu" data-act="help">Bantuan</button><button class="menu" style="color:#b3402f" data-act="out">Keluar</button></div>`}
 function userPage(){
@@ -1190,7 +1193,7 @@ function userPage(){
  return `<h2 class="ph">Pengguna<small>Admin tidak membuka isi laporan anak</small></h2><div class="ulist">${list}</div><form class="card" id="uf" onsubmit="return false"><h3>${editId?'Ubah pengguna':'Tambah pengguna'}</h3>
  <label for="un">Nama</label><input id="un" value="${esc(u.nama)}"><label>Peran</label><input type="hidden" id="ur" value="${u.role}"><div class="chips" id="roleChips">${Object.keys(ROLE).map(r=>`<label><input type="radio" name="peran" value="${r}" ${r===u.role?'checked':''} ${editId?'disabled':''}><span>${ROLE[r]}</span></label>`).join('')}</div>
  <p class="gn">Kode akses dibuat otomatis saat disimpan dan hanya tampil sekali.</p>
- <div id="kidsBox"><label>Anak yang tertaut</label><div class="checks">${KIDS.map(k=>`<label><input type="checkbox" value="${k.id}" ${u.childIds.includes(k.id)?'checked':''}>${k.nama} (kelas ${k.kelas})</label>`).join('')}</div></div>
+ <div id="kidsBox"><label>Anak yang tertaut</label><div class="checks">${KIDS.map(k=>`<label><input type="checkbox" value="${k.id}" ${u.childIds.includes(k.id)?'checked':''}>${esc(k.nama)} (kelas ${esc(k.kelas)})</label>`).join('')}</div></div>
  <div id="clsBox"><label for="uc">Kelas yang diampu</label><select id="uc">${kelas.map(c=>`<option ${c===u.kelas?'selected':''}>${c}</option>`).join('')}</select></div>
  <button class="primary" data-act="saveu">Simpan pengguna</button>${editId?'<button class="sm" style="margin-top:8px;width:100%" data-act="cancel">Batal ubah</button>':''}</form>`}
 async function fn(name,body){const{data,error}=await sb.functions.invoke(name,{body});
@@ -1412,9 +1415,9 @@ function drawPrev(){const p=$('#prev');if(!p)return;p.innerHTML=pending.map((f,i
 
 function toast(t,err,h){const e=$('#toast');e.innerHTML=`<div class="pop${err?' bad':''}">${face(err?'Bingung':'Senang',76)}<b>${h||(err?'Oops!':'Berhasil!')}</b><p>${esc(t)}</p></div>`;e.hidden=false;e.onclick=()=>e.hidden=true;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,err?3200:2200)}
 document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.target.dataset.lock)e.target.hidden=true;return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.sel){openPick(d.sel);return}if(d.opt!==undefined){pickOpt(d);return}
- if(d.act==='out'){await sb.auth.signOut();me=null;USERS=[];reports=[];KIDS.length=0;page='home';pending=[];editId=null;editLap=null;render();toast('Anda sudah keluar',false,'Sampai jumpa!')}
+ if(d.act==='out'){await sb.auth.signOut();me=null;USERS=[];reports=[];KIDS.length=0;page='home';pending=[];cards=[];selKid=null;editId=null;editLap=null;render();toast('Anda sudah keluar',false,'Sampai jumpa!')}
  else if(d.act==='help')toast('Hubungi admin sekolah untuk bantuan',false,'Bantuan')
- else if(d.page){editLap=null;page=d.page;render();window.scrollTo(0,0)}
+ else if(d.page){if(editLap){cards=[];pending=[]}editLap=null;page=d.page;render();window.scrollTo(0,0)}
  else if(d.kid){selKid=+d.kid;page='kid';render();window.scrollTo(0,0)}
  else if(d.kid2){selKid=+d.kid2;render()}
  else if(d.mo){selMon=d.mo;render()}
@@ -1438,11 +1441,11 @@ document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.tar
  else if(d.act==='salinpilih')salinDari(+d.id)
  else if(d.act==='editlap'){const r=reports.find(x=>x.id===+d.id);if(r){editLap=r.id;selKid=r.anak;pending=[];cards=[];page='form';render();window.scrollTo(0,0)}}
  else if(d.act==='cancellap'){editLap=null;pending=[];cards=[];page='kid';render();window.scrollTo(0,0)}
- else if(d.act==='cleardraft'){try{localStorage.removeItem(draftKey())}catch(_){}pending=[];render();toast('Draf sudah dihapus',false,'Terhapus')}
+ else if(d.act==='cleardraft'){try{localStorage.removeItem(draftKey())}catch(_){}pending=[];cards=[];render();toast('Draf sudah dihapus',false,'Terhapus')}
  else if(d.act==='edit'){editId=d.id;render();$('#uf').scrollIntoView({behavior:'smooth'})}
  else if(d.act==='cancel'){editId=null;render()}
  else if(d.act==='del')delUser(d.id)});
-sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){me=null;render()}});
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){me=null;cards=[];pending=[];editLap=null;reports=[];render()}});
 function splash(on){let e=$('#splash');if(!on){if(e)e.remove();return}if(e)return;e=document.createElement('div');e.id='splash';e.setAttribute('role','status');e.innerHTML='<span class="spin big"></span><p>Memuat laporan...</p>';document.body.appendChild(e)}
 async function boot(){
  let ok=false;
@@ -1512,6 +1515,15 @@ addEventListener('keydown',e=>{if(e.key==='Escape')tutup()});
 new MutationObserver(rapikan).observe(document.getElementById('main'),{childList:true});
 })();
 </script>
+<style id="popup-laporan">
+.hari[open]>.harib .rep-head{flex-direction:column;align-items:flex-start;gap:2px}
+.hari[open]>.harib .rep-head time{text-align:left;font-size:13px}
+.harib .sec h4{text-transform:none!important;letter-spacing:0!important;font-size:15px!important}
+.harib .obs{margin-top:14px}
+.harib .obs small{display:block;font-size:12px;font-weight:700;color:#1f6f9f;margin-bottom:2px}
+.harib .obs p{margin:0;font-weight:400;line-height:1.55;color:#14324a;white-space:pre-line}
+.blm{margin-top:8px;font-size:13px;font-weight:600;color:#4a5d6e}
+</style>
 <script id="judul">
 (()=>{const m=document.getElementById('main'),isi=()=>{const h=m.querySelector('.hi');if(!h||!me)return;
 const n=kids().map(k=>k.nama);h.dataset.judul='Yuk cek perkembangan '+(n.length===1?n[0]:n.length===2?n.join(' dan '):n.length?'anak-anak':'anak')};

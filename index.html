@@ -1310,7 +1310,7 @@ let lastAnim=null;
 function animasi(){
  const key=me?page+(page==='kid'?selKid:''):'login';
  if(key===lastAnim)return;lastAnim=key;
- const M=window.Motion;
+ const M=null; // fade kartu dimatikan agar tidak berkedip
  if(!M||!M.animate||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
  const{animate,stagger}=M;
  try{
@@ -1531,9 +1531,6 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus,textarea:foc
 input::placeholder,textarea::placeholder{color:#62788a!important;font-weight:400!important}
 </style>
 <style id="gerak-nav">
-.nav button{z-index:1}
-.nav button.meluncur[aria-current=page]{background:transparent!important}
-.nav .pil-luncur{position:absolute;z-index:0;border-radius:99px;background:#336699;pointer-events:none}
 </style>
 <script id="gerak">
 (()=>{
@@ -1547,17 +1544,9 @@ new MutationObserver(()=>{
  if(i===dari)return;
  lama=i;
  if(dari<0||!b[dari]||!nav.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- nav.querySelectorAll('.pil-luncur').forEach(x=>x.remove());
- const t=b[i],f=b[dari],p=document.createElement('span');
- p.className='pil-luncur';p.setAttribute('aria-hidden','true');
- Object.assign(p.style,{left:t.offsetLeft+'px',top:t.offsetTop+'px',width:t.offsetWidth+'px',height:t.offsetHeight+'px'});
- t.classList.add('meluncur');nav.prepend(p);
- const selesai=()=>{p.remove();t.classList.remove('meluncur')};
- const g=p.animate([{transform:`translate(${f.offsetLeft-t.offsetLeft}px,${f.offsetTop-t.offsetTop}px)`},{transform:'translate(0,0)'}],{duration:380,easing:'cubic-bezier(.34,1.3,.64,1)'});
- g.onfinish=g.oncancel=selesai;
- const ikon=t.querySelector('i');
- if(ikon)ikon.animate([{transform:'scale(.7)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:400,easing:'ease-out'});
- main.animate([{opacity:0,transform:`translateX(${i>dari?24:-24}px)`},{opacity:1,transform:'translateX(0)'}],{duration:260,easing:'ease-out'});
+ const t=b[i];
+ t.animate([{transform:'scale(.88)'},{transform:'scale(1)'}],{duration:220,easing:'ease-out'});
+ main.animate([{transform:`translateX(${i>dari?16:-16}px)`},{transform:'translateX(0)'}],{duration:220,easing:'ease-out'});
 }).observe(nav,{childList:true});
 })();
 </script>

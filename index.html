@@ -996,7 +996,6 @@ input:focus,textarea:focus{border-color:#336699!important}
 .moods span,.rx{border-radius:22px;background-color:#fff;border-color:#fff}
 @media(max-width:899px){
 .nav{left:14px!important;right:14px!important;width:auto!important;margin:0!important;transform:none!important;box-sizing:border-box;bottom:calc(10px + env(safe-area-inset-bottom,0px));border:0!important;border-radius:99px;padding:7px;background:#fff!important;box-shadow:0 8px 28px rgba(31,70,110,.18)}
-.nav::after{display:none}
 .nav button{border-radius:99px;padding:9px 2px}
 .nav [aria-current=page],.nav [aria-current=page]:hover{background:#336699!important;color:#fff!important}
 }
@@ -1018,7 +1017,6 @@ button:not(:disabled):active,.primary:not(:disabled):active,summary.haris:active
 @media(prefers-reduced-motion:reduce){.toast .pop,.hari[open]>.harib{animation:none!important;transition:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <script>
 // ISI DUA BARIS INI (lihat PANDUAN.md). Kunci anon boleh publik; kunci service_role JANGAN dipakai di sini.
 const SB_URL='https://yjtzbyinyllphitymsqw.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqdHpieWlueWxscGhpdHltc3F3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNDA4MTIsImV4cCI6MjEwODYxNjgxMn0.LMEoIPpJHKiGj1cEGGRVJrDDnQ6IOPwPDmxGcK5NzdQ';
@@ -1032,6 +1030,7 @@ let USERS=[],LINK_P=[],LINK_O=[];
 const ROLE={admin:'Admin',pendamping:'Pendamping',ortu:'Orang tua',wali:'Wali kelas'};
 const PFX={admin:'ADMN',pendamping:'PNDM',ortu:'ORTU',wali:'WALI'};
 let reports=[];
+let selTgl=null,fKid=null,fTgl=null,menyimpan=false,gagalMuat=false,antre=[];
 let me=null,page='home',selKid=null,pending=[],editId=null,editKid=null,selWeek=null,selMon=null,editLap=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1077,7 +1076,7 @@ function face(k,s){
   Sedih:eye(38,54,4)+eye(62,54,4)+bw('M31 47L44 42')+bw('M69 47L56 42')+st('M43 71Q50 65 57 71'),
   Kesal:eye(38,54,3.6)+eye(62,54,3.6)+bw('M30 44L45 50')+bw('M70 44L55 50')+st('M44 70Q50 66 58 69')+st('M76 13l8 8M84 13l-8 8',2.6,'#e5484d')
  };
- return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true" data-mood="${k}"><path d="M20 100Q24 83 50 83Q76 83 80 100Z" fill="#8fd8d4"/><rect x="43" y="74" width="14" height="12" fill="#ffd2bd"/><circle cx="19" cy="54" r="7" fill="#ffd2bd"/><circle cx="81" cy="54" r="7" fill="#ffd2bd"/><ellipse cx="50" cy="52" rx="31" ry="29" fill="#ffe3d3"/><circle cx="29" cy="62" r="6" fill="#ffa8a8" opacity=".55"/><circle cx="71" cy="62" r="6" fill="#ffa8a8" opacity=".55"/><path d="M16 54C9 20 28 6 50 6C72 6 91 20 84 54C82 42 78 33 71 27C63 37 55 35 49 28C43 37 33 35 30 28C24 34 18 42 16 54Z" fill="${H}"/>${E[k]||E.Tenang}</svg>`}
+ return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true" data-mood="${esc(k)}"><path d="M20 100Q24 83 50 83Q76 83 80 100Z" fill="#8fd8d4"/><rect x="43" y="74" width="14" height="12" fill="#ffd2bd"/><circle cx="19" cy="54" r="7" fill="#ffd2bd"/><circle cx="81" cy="54" r="7" fill="#ffd2bd"/><ellipse cx="50" cy="52" rx="31" ry="29" fill="#ffe3d3"/><circle cx="29" cy="62" r="6" fill="#ffa8a8" opacity=".55"/><circle cx="71" cy="62" r="6" fill="#ffa8a8" opacity=".55"/><path d="M16 54C9 20 28 6 50 6C72 6 91 20 84 54C82 42 78 33 71 27C63 37 55 35 49 28C43 37 33 35 30 28C24 34 18 42 16 54Z" fill="${H}"/>${E[k]||E.Tenang}</svg>`}
 const MOODS=['Senang','Bingung','Tenang','Lelah','Ceria','Kaget','Menangis','Sedih','Kesal'];
 const moodPick=()=>`<div class="moods">${MOODS.map(m=>`<label><input type="radio" name="mood" value="${m}" ${m==='Tenang'?'checked':''}><span>${face(m,54)}${m}</span></label>`).join('')}</div>`;
 const exp=r=>{const t=new Date(r.tgl+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+3);return t.toISOString().slice(0,10)};
@@ -1110,8 +1109,8 @@ const shd=iso=>new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'sh
 function prTools(r,m){if(!(me&&me.role==='pendamping'&&r.by===me.id&&m.id))return '';
  return `<div style="margin-top:8px"><button class="sm" data-act="prselesai" data-id="${m.id}">${m.selesai?'Batalkan status selesai':'Tandai selesai (sudah dikumpulkan)'}</button></div>`}
 function mapelKartu(r,m){const[bg,fg]=mc(m.mapel),cp={'Tercapai':'ok','Sebagian':'mid','Belum tercapai':'low'}[m.capaian]||'mid';
- const cat=m.cat&&m.cat!=='-'?String(m.cat):'',long=false,todo=m.pr&&!m.selesai;
- return `<details class="mpd" style="--c:${bg}"${r.mapel.length===1?' open':''}><summary class="mps"><span class="mpr"><span class="mpn" style="background:${bg};color:${fg}">${esc(m.mapel)}</span><span class="mpm">${esc(m.durasi)} mnt</span><span class="cap ${cp}"><i></i>${esc(m.capaian)}</span>${m.pr?`<span class="prm${todo?' todo':''}">PR</span>`:''}</span><span class="mpt">${esc(m.topik)}</span></summary><div class="mpb">${cat?`<div class="catw"><p class="cat${long?' clip':''}">${esc(cat)}</p>${long?'<button type="button" class="lnk" data-act="more">Selengkapnya</button>':''}</div>`:''}${prBlok(r,m)}</div></details>`}
+ const cat=m.cat&&m.cat!=='-'?String(m.cat):'',todo=m.pr&&!m.selesai;
+ return `<details class="mpd" style="--c:${bg}"${r.mapel.length===1?' open':''}><summary class="mps"><span class="mpr"><span class="mpn" style="background:${bg};color:${fg}">${esc(m.mapel)}</span><span class="mpm">${esc(m.durasi)} mnt</span><span class="cap ${cp}"><i></i>${esc(m.capaian)}</span>${m.pr?`<span class="prm${todo?' todo':''}">PR</span>`:''}</span><span class="mpt">${esc(m.topik)}</span></summary><div class="mpb">${cat?`<div class="catw"><p class="cat">${esc(cat)}</p></div>`:''}${prBlok(r,m)}</div></details>`}
 function prBlok(r,m){if(!m.pr)return '';
  return `<div class="prb ${m.selesai?'ok':'todo'}"><div class="prh"><span class="prl">PR</span>${m.tenggat?`<span class="prd">Kumpul ${esc(sh(m.tenggat))}</span>`:''}${m.selesai?`<span class="prok">${cek} Sudah dikumpulkan ${esc(shd(m.selesai))}</span>`:''}</div><div class="prt">${esc(m.pr)}</div>${prTools(r,m)}</div>`}
 function prAktif(id){const l=[];
@@ -1145,19 +1144,20 @@ function loginView(){return `<div class="lgw2"><div class="lgi">
   <div class="demo">Lupa kode? Hubungi admin sekolah.</div>
  </form></div></div>`}
 function homeView(){const ks=kids(),done=ks.filter(k=>kr(k.id).some(r=>r.tgl===today)).length,p=ks.length?Math.round(done/ks.length*100):0;
- return `<div class="hi"><div class="av">${inisial(me.nama)}</div><div><h2>Halo, ${esc(me.nama)}</h2><small>${SUB[me.role]}${me.role==='wali'?me.kelas:''}</small></div></div>
+ return `<div class="hi"><div class="av">${inisial(me.nama)}</div><div><h2>Halo, ${esc(me.nama)}</h2><small>${SUB[me.role]}${me.role==='wali'?esc(me.kelas):''}</small></div></div>
  <div class="card pg"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h3>Laporan hari ini</h3><small style="color:var(--mute)">${done} dari ${ks.length} anak sudah dilaporkan</small></div></div>
- <div class="st">${me.role==='wali'?'Anak di kelas '+me.kelas:me.role==='ortu'?'Anak saya':'Anak dampingan'}</div>
+ <div class="st">${me.role==='wali'?'Anak di kelas '+esc(me.kelas):me.role==='ortu'?'Anak saya':'Anak dampingan'}</div>
  ${ks.length?`<div class="kg">${ks.map(k=>{const c=kc(k.id),s=stat(k.id);return `<button class="kc" data-kid="${k.id}" style="background:${c.bg};color:${c.fg}">${eyes2()}<h3>${esc(k.nama)}</h3><small>Kelas ${esc(k.kelas)} · ${s.n} laporan</small><div class="bar" aria-hidden="true"><i style="width:${s.fokus}%"></i></div><small>Fokus rata-rata ${s.fokus}%</small></button>`}).join('')}</div>`:empty('Belum ada anak tertaut ke akun Anda. Hubungi admin sekolah.')}`}
 function kidView(){const k=KIDS.find(x=>x.id===selKid),c=kc(k.id),s=stat(k.id);
  return `<div class="kh" style="background:${c.bg};color:${c.fg}"><button class="back" data-page="home">‹ Beranda</button><h2>${esc(k.nama)}</h2><p>Kelas ${esc(k.kelas)}</p></div>
  <div class="stats"><div><b>${s.n}</b><small>Laporan</small></div><div><b>${kr(k.id).filter(r=>r.tgl.startsWith(today.slice(0,7))).length}</b><small>Bulan ini</small></div><div><b>${s.fokus}%</b><small>Fokus</small></div></div>
  ${me.role==='pendamping'?'<button class="primary" style="margin:0 0 14px" data-page="form">Isi laporan hari ini</button>':''}
+ ${me.role==='pendamping'?antre.filter(a=>a.anak===k.id).map(a=>`<div class="card"><p>${a.foto.length} foto belum terunggah.</p><button class="sm" data-act="ulangfoto" data-id="${a.lap}">Coba lagi</button></div>`).join(''):''}
  ${prAktif(k.id)}${repList(kr(k.id))}`}
 function formPage(){const ks=kids();if(!ks.length)return empty('Belum ada anak tertaut ke akun Anda.');if(!ks.find(k=>k.id===selKid))selKid=ks[0].id;
  return `<h2 class="ph">${editLap?'Ubah laporan':'Isi laporan'}<small>${editLap?'Perbaiki isi laporan yang sudah disimpan':'Hanya untuk anak yang tertaut ke akun Anda'}</small></h2><form id="f" class="card" onsubmit="return false">
- <div class="gn" id="ds" aria-live="polite" style="margin:0 0 6px">Draf tersimpan otomatis di HP ini.</div><label for="anak">Anak yang didampingi</label><select id="anak">${ks.map(k=>`<option value="${k.id}" ${k.id===selKid?'selected':''}>${esc(k.nama)} (kelas ${esc(k.kelas)})</option>`).join('')}</select>
- <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${today}">${editLap?'':'<button type="button" class="sm" style="margin-top:10px" data-act="salin">Salin dari laporan sebelumnya</button>'}
+ <div class="gn" id="ds" aria-live="polite" style="margin:0 0 6px">Draf tersimpan otomatis di HP ini.</div><div id="drafLain"></div><label for="anak">Anak yang didampingi</label><select id="anak">${ks.map(k=>`<option value="${k.id}" ${k.id===selKid?'selected':''}>${esc(k.nama)} (kelas ${esc(k.kelas)})</option>`).join('')}</select>
+ <label for="tgl">Tanggal</label><input id="tgl" type="date" value="${selTgl||today}">${editLap?'':'<button type="button" class="sm" style="margin-top:10px" data-act="salin">Salin dari laporan sebelumnya</button>'}
  <div class="fcols"><fieldset><legend>Kegiatan belajar</legend><div id="cards"></div><button type="button" class="sm" data-act="addmapel">+ Tambah mata pelajaran</button></fieldset>
  <fieldset><legend>Observasi harian</legend><label>Suasana hati</label>${moodPick()}<label>Tingkat fokus</label>${chips('fokus',['1','2','3','4','5'],'3')}
  <label for="sosial">Interaksi sosial</label><input id="sosial"><label for="mandiri">Kemandirian</label><input id="mandiri"><label for="catO">Catatan perilaku</label><textarea id="catO"></textarea></fieldset></div>
@@ -1183,7 +1183,7 @@ function progView(){const ks=kids();if(!ks.length)return empty('Belum ada anak t
  <div class="card"><h3>Bintang</h3>${(()=>{const c={};rs.forEach(r=>{if(r.bintang)c[r.bintang]=(c[r.bintang]||0)+1});const k=Object.keys(c);return k.length?`<div class="tags" style="margin-top:8px">${k.map(b=>`<span class="bt">${star(16)}${esc(b)} ×${c[b]}</span>`).join('')}</div>`:'<p style="color:var(--mute);margin:6px 0 0">Belum ada bintang di bulan ini.</p>'})()}</div>
  <div class="card"><h3>Per aspek</h3>${n?B('Fokus',fokus,'#9ccdf0')+B('Capaian',cap,'#5a9fdf')+B('Suasana hati',mood,'#336699'):'<p style="color:var(--mute)">Belum ada laporan di bulan ini.</p>'}<small style="color:var(--mute)">Capaian: persentase laporan berstatus tercapai. Suasana hati: persentase hari senang, ceria, atau tenang.</small></div>`}
 function profView(){const ks=kids(),n=me.role==='admin'?USERS.length:ks.reduce((a,k)=>a+kr(k.id).length,0);
- return `<div style="text-align:center;margin:10px 0 16px"><div class="av big">${inisial(me.nama)}</div><h2>${esc(me.nama)}</h2><small style="color:var(--mute)">${ROLE[me.role]}${me.role==='wali'?' · kelas '+me.kelas:''}</small></div>
+ return `<div style="text-align:center;margin:10px 0 16px"><div class="av big">${inisial(me.nama)}</div><h2>${esc(me.nama)}</h2><small style="color:var(--mute)">${ROLE[me.role]}${me.role==='wali'?' · kelas '+esc(me.kelas):''}</small></div>
  <div class="stats" style="grid-template-columns:1fr 1fr"><div><b>${me.role==='admin'?USERS.length:ks.length}</b><small>${me.role==='admin'?'Pengguna':'Anak'}</small></div><div><b>${me.role==='admin'?KIDS.length:n}</b><small>${me.role==='admin'?'Anak terdaftar':'Laporan'}</small></div></div>
  <div class="card" style="padding:4px 14px"><button class="menu" data-act="help">Bantuan</button><button class="menu" style="color:#b3402f" data-act="out">Keluar</button></div>`}
 function userPage(){
@@ -1194,26 +1194,32 @@ function userPage(){
  <label for="un">Nama</label><input id="un" value="${esc(u.nama)}"><label>Peran</label><input type="hidden" id="ur" value="${u.role}"><div class="chips" id="roleChips">${Object.keys(ROLE).map(r=>`<label><input type="radio" name="peran" value="${r}" ${r===u.role?'checked':''} ${editId?'disabled':''}><span>${ROLE[r]}</span></label>`).join('')}</div>
  <p class="gn">Kode akses dibuat otomatis saat disimpan dan hanya tampil sekali.</p>
  <div id="kidsBox"><label>Anak yang tertaut</label><div class="checks">${KIDS.map(k=>`<label><input type="checkbox" value="${k.id}" ${u.childIds.includes(k.id)?'checked':''}>${esc(k.nama)} (kelas ${esc(k.kelas)})</label>`).join('')}</div></div>
- <div id="clsBox"><label for="uc">Kelas yang diampu</label><select id="uc">${kelas.map(c=>`<option ${c===u.kelas?'selected':''}>${c}</option>`).join('')}</select></div>
+ <div id="clsBox"><label for="uc">Kelas yang diampu</label><select id="uc">${kelas.map(c=>`<option ${c===u.kelas?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
  <button class="primary" data-act="saveu">Simpan pengguna</button>${editId?'<button class="sm" style="margin-top:8px;width:100%" data-act="cancel">Batal ubah</button>':''}</form>`}
 async function fn(name,body){const{data,error}=await sb.functions.invoke(name,{body});
  if(error){let m=error.message;try{const j=await error.context.json();if(j.error)m=j.error}catch(_){}throw new Error(m)}
  return data}
 async function loadAll(){
  const{data:{user}}=await sb.auth.getUser();if(!user)return false;
- const{data:p}=await sb.from('profiles').select('id,nama,peran,kelas').eq('id',user.id).maybeSingle();if(!p)return false;
- me={id:p.id,nama:p.nama,role:p.peran,kelas:p.kelas||'',childIds:[]};
+ const{data:p,error:pe}=await sb.from('profiles').select('id,nama,peran,kelas').eq('id',user.id).maybeSingle();
+ if(pe){toast('Gagal memuat profil. Periksa koneksi internet.',true);return false}if(!p)return false;
+ me={id:p.id,nama:p.nama,role:p.peran,kelas:p.kelas||'',childIds:[]};gagalMuat=false;
+ try{antre=JSON.parse(localStorage.getItem('antre:'+me.id)||'[]')}catch(_){antre=[]}
  const[ka,pa,oa]=await Promise.all([sb.from('anak').select('id,nama,kelas').order('nama'),sb.from('anak_pendamping').select('anak_id,pendamping_id'),sb.from('anak_ortu').select('anak_id,ortu_id')]);
+ if(ka.error||pa.error||oa.error){gagalMuat=true;return true}
  KIDS.length=0;KIDS.push(...(ka.data||[]));LINK_P=pa.data||[];LINK_O=oa.data||[];
  if(me.role==='pendamping')me.childIds=LINK_P.map(x=>x.anak_id);
  if(me.role==='ortu')me.childIds=LINK_O.map(x=>x.anak_id);
- if(me.role==='admin'){const{data:us}=await sb.from('profiles').select('id,nama,peran,kelas').order('nama');
+ if(me.role==='admin'){const{data:us,error:ue}=await sb.from('profiles').select('id,nama,peran,kelas').order('nama');
+  if(ue){gagalMuat=true;return true}
   USERS=(us||[]).map(u=>({id:u.id,nama:u.nama,role:u.peran,kelas:u.kelas||'',childIds:[...LINK_P.filter(x=>x.pendamping_id===u.id),...LINK_O.filter(x=>x.ortu_id===u.id)].map(x=>x.anak_id)}))}
  else{USERS=[];await loadReports()}
- return true}
+return true}
 async function loadReports(){
- const{data,error}=await sb.from('laporan').select('*,foto(id,path,keterangan,ukuran_byte,kedaluwarsa),laporan_mapel(*),laporan_reaksi(*)').order('tanggal',{ascending:false});
- if(error){toast('Gagal memuat laporan: '+error.message,true);return}
+ const data=[];
+ for(;;){const{data:d,error}=await sb.from('laporan').select('*,foto(id,path,keterangan,ukuran_byte,kedaluwarsa),laporan_mapel(*),laporan_reaksi(*)').order('tanggal',{ascending:false}).order('id',{ascending:false}).range(data.length,data.length+499);
+  if(error){gagalMuat=true;toast('Gagal memuat laporan: '+error.message,true);return}
+  if(!d||!d.length)break;data.push(...d)}
  const paths=[];data.forEach(r=>(r.foto||[]).filter(f=>f.kedaluwarsa>today).forEach(f=>paths.push(f.path)));
  const urls={};
  if(paths.length){const{data:su}=await sb.storage.from('foto').createSignedUrls(paths,3600);(su||[]).forEach(u=>{if(u.signedUrl)urls[u.path]=u.signedUrl})}
@@ -1230,33 +1236,43 @@ async function simpan(){const v=id=>$('#'+id).value.trim(),r=n=>document.querySe
  if(!cards.length){toast('Tambahkan minimal satu mata pelajaran dulu',true,'Belum lengkap');return}
  const k0=cards.findIndex(c=>!String(c.topik).trim());
  if(k0>=0){const el=document.querySelector(`.mp[data-i="${k0}"] [data-f=topik]`);if(el)el.focus();toast('Isi materi untuk '+cards[k0].mapel,true,'Belum lengkap');return}
+ const idUbah=editLap,foto=pending.slice(),isi=cards.map(c=>({...c})),kunci=draftKey(fKid,fTgl);
+ menyimpan=true;clearTimeout(dT);
  const btn=$('#simpan');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
   const anak=+v('anak');
   const f0={mood:r('mood'),fokus:+r('fokus'),sosial:v('sosial')||'-',kemandirian:v('mandiri')||'-',catatan_perilaku:v('catO')||'-',bintang:r('bintang')||null};
-  const baris=id=>cards.map(c=>({laporan_id:id,mapel:c.mapel,topik:String(c.topik).trim(),durasi_menit:+c.durasi||0,capaian:c.capaian,catatan:String(c.cat).trim()||'-',pr:String(c.pr||'').trim()||null,pr_tenggat:c.tenggat||null,pr_selesai_pada:c.selesai||null}));
+  const baris=id=>isi.map(c=>({laporan_id:id,mapel:c.mapel,topik:String(c.topik).trim(),durasi_menit:+c.durasi||0,capaian:c.capaian,catatan:String(c.cat).trim()||'-',pr:String(c.pr||'').trim()||null,pr_tenggat:c.tenggat||null,pr_selesai_pada:c.selesai||null}));
   let lap;
-  if(editLap){
-   const lama=(reports.find(x=>x.id===editLap)||{mapel:[]}).mapel.map(m=>({laporan_id:editLap,mapel:m.mapel,topik:m.topik,durasi_menit:+m.durasi||0,capaian:m.capaian,catatan:m.cat||'-',pr:m.pr||null,pr_tenggat:m.tenggat||null,pr_selesai_pada:m.selesai||null}));
-   const{data:up,error}=await sb.from('laporan').update(f0).eq('id',editLap).select('id');if(error)throw error;if(!up||!up.length)throw new Error('Laporan ini tidak bisa diubah.');lap={id:editLap};
-   const d=await sb.from('laporan_mapel').delete().eq('laporan_id',editLap);if(d.error)throw d.error;
-   const im=await sb.from('laporan_mapel').insert(baris(editLap));
+  if(idUbah){
+   const lama=(reports.find(x=>x.id===idUbah)||{mapel:[]}).mapel.map(m=>({laporan_id:idUbah,mapel:m.mapel,topik:m.topik,durasi_menit:+m.durasi||0,capaian:m.capaian,catatan:m.cat||'-',pr:m.pr||null,pr_tenggat:m.tenggat||null,pr_selesai_pada:m.selesai||null}));
+   const{data:up,error}=await sb.from('laporan').update(f0).eq('id',idUbah).select('id');if(error)throw error;if(!up||!up.length)throw new Error('Laporan ini tidak bisa diubah.');lap={id:idUbah};
+   const d=await sb.from('laporan_mapel').delete().eq('laporan_id',idUbah);if(d.error)throw d.error;
+   const im=await sb.from('laporan_mapel').insert(baris(idUbah));
    if(im.error){try{if(lama.length)await sb.from('laporan_mapel').insert(lama)}catch(_){}throw im.error}
   }else{
    const{data,error}=await sb.from('laporan').insert({anak_id:anak,pendamping_id:me.id,tanggal:v('tgl')||today,...f0}).select('id').single();if(error)throw error;lap=data;
    const im=await sb.from('laporan_mapel').insert(baris(lap.id));
    if(im.error){await sb.from('laporan').delete().eq('id',lap.id);throw im.error}
   }
-  let gagal=0;
-  for(const f of pending){try{
-   const blob=dataToBlob(f.src),path=`${anak}/${lap.id}/${crypto.randomUUID()}.jpg`;
-   const up=await sb.storage.from('foto').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
-   const ins=await sb.from('foto').insert({laporan_id:lap.id,path,keterangan:f.cap||'',ukuran_byte:blob.size});if(ins.error)throw ins.error
-  }catch(_){gagal++}}
-  selKid=anak;pending=[];cards=[];const wasEdit=!!editLap;editLap=null;if(!wasEdit){try{localStorage.removeItem(draftKey())}catch(_){}}
-  await loadReports();page='kid';render();window.scrollTo(0,0);
-  if(gagal)toast(gagal+' foto gagal diunggah, tapi laporan sudah tersimpan.',true,'Sebagian tersimpan');else toast(wasEdit?'Perubahan sudah disimpan':'Laporan disimpan',false,wasEdit?'Tersimpan!':undefined)
- }catch(x){btn.disabled=false;btn.textContent=editLap?'Simpan perubahan':'Simpan laporan';toast(x.message||'Gagal menyimpan',true,'Gagal menyimpan')}}
+   const sisa=await unggah(lap.id,anak,foto),gagal=sisa.length;
+   if(gagal){antre=antre.filter(a=>a.lap!==lap.id).concat({lap:lap.id,anak,foto:sisa});simpanAntre()}
+   selKid=anak;pending=[];cards=[];editLap=null;selTgl=null;if(!idUbah){try{localStorage.removeItem(kunci)}catch(_){}}
+   await loadReports();menyimpan=false;page='kid';render();window.scrollTo(0,0);
+   if(gagal)toast(gagal+' foto gagal diunggah. Laporan sudah tersimpan, ketuk \u201cCoba lagi\u201d untuk mengunggah ulang.',true,'Sebagian tersimpan');else toast(idUbah?'Perubahan sudah disimpan':'Laporan disimpan',false,idUbah?'Tersimpan!':undefined)
+  }catch(x){menyimpan=false;btn.disabled=false;btn.textContent=editLap?'Simpan perubahan':'Simpan laporan';toast(x.message||'Gagal menyimpan',true,'Gagal menyimpan')}}
+async function unggah(lapId,anak,list){
+ const sisa=[];
+ for(const f of list){let path=null;try{
+  const blob=dataToBlob(f.src);path=`${anak}/${lapId}/${crypto.randomUUID()}.jpg`;
+  const up=await sb.storage.from('foto').upload(path,blob,{contentType:'image/jpeg'});if(up.error){path=null;throw up.error}
+  const ins=await sb.from('foto').insert({laporan_id:lapId,path,keterangan:f.cap||'',ukuran_byte:blob.size});if(ins.error)throw ins.error
+ }catch(_){sisa.push(f);if(path){try{await sb.storage.from('foto').remove([path])}catch(e){}}}}
+ return sisa}
+const simpanAntre=()=>{try{localStorage.setItem('antre:'+me.id,JSON.stringify(antre))}catch(_){toast('Penyimpanan HP penuh. Jangan tutup aplikasi sebelum foto terunggah.',true)}};
+async function ulangFoto(lapId){const a=antre.find(x=>x.lap===lapId);if(!a||menyimpan)return;menyimpan=true;toast('Mengunggah foto...',false,'Tunggu sebentar');
+ const sisa=await unggah(a.lap,a.anak,a.foto);antre=antre.filter(x=>x!==a).concat(sisa.length?{...a,foto:sisa}:[]);simpanAntre();await loadReports();menyimpan=false;render();
+ toast(sisa.length?sisa.length+' foto masih gagal.':'Foto sudah terunggah.',!!sisa.length)}
 async function saveUser(){const nama=$('#un').value.trim(),role=$('#ur').value;
  if(!nama){$('#un').focus();toast('Isi nama pengguna dulu',true);return}
  const childIds=(role==='pendamping'||role==='ortu')?[...document.querySelectorAll('#kidsBox input:checked')].map(i=>+i.value):[];
@@ -1306,42 +1322,18 @@ function salinDari(id){const r=reports.find(x=>x.id===id);if(!r)return;
  $('#picker').hidden=true;saveDraft();toast('Isi laporan '+sh(r.tgl)+' sudah disalin. Periksa dan ubah seperlunya.',false,'Tersalin!')}
 function toggleBoxes(){const r=$('#ur').value;$('#kidsBox').hidden=!(r==='pendamping'||r==='ortu');$('#clsBox').hidden=r!=='wali'}
 
-let lastAnim=null;
-function animasi(){
- const key=me?page+(page==='kid'?selKid:''):'login';
- if(key===lastAnim)return;lastAnim=key;
- const M=null; // fade kartu dimatikan agar tidak berkedip
- if(!M||!M.animate||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
- const{animate,stagger}=M;
- try{
-  const els=[...document.querySelectorAll('#main .card, #main .kc, #main .mpd, #main .stats>div, #main .st, #main .wkd, #main .ph, #main .hi')].slice(0,24);
-  const bersih=()=>els.forEach(e=>{e.style.opacity='';e.style.transform=''});
-  if(els.length){
-   const a=animate(els,{opacity:[0,1],transform:['translateY(14px)','translateY(0px)']},{duration:.35,delay:stagger(.04),ease:'easeOut'});
-   if(a&&a.then)a.then(bersih,bersih);
-   setTimeout(bersih,1500);
-  }
-  const h=document.querySelector('.hero h1');
-  if(h&&!h.dataset.w){h.dataset.w=1;
-   h.innerHTML=h.textContent.trim().split(/\s+/).map(w=>'<span class="kt" style="display:inline-block">'+w+'</span>').join(' ');
-   const ks=h.querySelectorAll('.kt'),fix=()=>ks.forEach(e=>{e.style.opacity='';e.style.transform=''});
-   const b=animate(ks,{opacity:[0,1],transform:['translateY(16px)','translateY(0px)']},{duration:.5,delay:stagger(.12),ease:'easeOut'});
-   if(b&&b.then)b.then(fix,fix);
-   setTimeout(fix,1500);
-  }
- }catch(_){}
-}
 function render(){
  document.body.classList.toggle('lg',!me);
  const m=$('#main'),nav=$('#nav');
- if(!me){nav.hidden=true;m.innerHTML=loginView();$('#lf').onsubmit=login;$('#kode').oninput=fmtCode;animasi();return}
+ if(!me){nav.hidden=true;m.innerHTML=loginView();$('#lf').onsubmit=login;$('#kode').oninput=fmtCode;return}
  nav.hidden=false;
  if(page!=='kid'&&!NAV[me.role].some(n=>n[0]===page))page=NAV[me.role][0][0];
  nav.innerHTML=NAV[me.role].map(n=>`<button data-page="${n[0]}" aria-current="${n[0]===page||(page==='kid'&&n[0]==='home')?'page':'false'}"><i class="ni ni-${n[2]}" aria-hidden="true"></i><span>${n[1]}</span></button>`).join('');
- m.innerHTML=({home:homeView,kid:kidView,form:formPage,prog:progView,prof:profView,user:userPage,anak:anakPage})[page]();
- if(page==='form'&&$('#foto')){$('#foto').onchange=onFoto;$('#simpan').onclick=simpan;editLap?fillForm():restoreDraft();drawCards();drawPrev();$('#f').addEventListener('input',cardInput);$('#f').addEventListener('change',cardInput);$('#f').addEventListener('input',saveDraft);$('#f').addEventListener('change',saveDraft)}
+ if(gagalMuat){m.innerHTML='<div class="card" style="text-align:center"><h3>Gagal memuat</h3><p>Data tidak hilang. Periksa koneksi internet, lalu coba lagi.</p><button class="primary" data-act="muatulang">Coba lagi</button></div>';return}
+  m.innerHTML=({home:homeView,kid:kidView,form:formPage,prog:progView,prof:profView,user:userPage,anak:anakPage})[page]();
+ if(page==='form'&&$('#foto')){$('#foto').onchange=onFoto;$('#simpan').onclick=simpan;if(editLap){fKid=null;fillForm()}else{fKid=selKid;fTgl=selTgl||today;restoreDraft();$('#anak').onchange=gantiAnak;$('#tgl').onchange=gantiTanggal}drawCards();drawPrev();$('#f').addEventListener('input',cardInput);$('#f').addEventListener('change',cardInput);$('#f').addEventListener('input',e=>{if(!['anak','tgl'].includes(e.target.id))saveDraft()});$('#f').addEventListener('change',e=>{if(!['anak','tgl'].includes(e.target.id))saveDraft()})}
  if(page==='user'){$('#roleChips').onchange=ev=>{$('#ur').value=ev.target.value;toggleBoxes()};toggleBoxes()}
- enhance();animasi()
+ enhance()
 }
 function enhance(){document.querySelectorAll('#main select').forEach(x=>{if(x.dataset.e)return;x.dataset.e=1;x.classList.add('hid');const b=document.createElement('button');b.type='button';b.disabled=x.disabled;b.className='sel';b.dataset.sel=x.id;b.setAttribute('aria-haspopup','dialog');b.textContent=x.options[x.selectedIndex].text;x.after(b)})}
 function openPick(id){$('#picker').removeAttribute('data-lock');const x=document.getElementById(id),l=document.querySelector(`label[for=${id}]`),t=l?l.textContent:'Pilih',p=$('#picker');
@@ -1375,27 +1367,35 @@ function repList(list){
   const f=(Math.round(rs.reduce((a,r)=>a+r.fokus,0)/rs.length*10)/10).toString().replace('.',',');
   return `<details class="wkd" ${isNow?'open':''}><summary class="wk"><div><b>${name}</b>${sub}</div><span class="tag">${rs.length} laporan · fokus ${f}</span></summary><div class="wkc">${rs.map(hariRow).join('')}</div></details>`}).join('')}
 let dT;
-const draftKey=()=>'draft:'+me.id;
+const draftKey=(a,t)=>`draft:${me.id}:${a}:${t}`;
 const jam=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 const DF=['anak','tgl','sosial','mandiri','catO'];
 function showDraft(msg){const e=$('#ds');if(e)e.innerHTML=msg+(msg.includes('·')?' <button type="button" class="sm" style="padding:2px 9px;font-size:12px" data-act="cleardraft">Hapus draf</button>':'')}
-function saveDraft(){clearTimeout(dT);dT=setTimeout(()=>{
- if(!me||page!=='form'||!$('#f')||editLap)return;
- const v={};DF.forEach(id=>v[id]=$('#'+id).value);
- const pk=n=>{const x=document.querySelector(`input[name=${n}]:checked`);return x?x.value:''};
- const d={t:Date.now(),v,mood:pk('mood'),fokus:pk('fokus'),bintang:pk('bintang'),cards,foto:pending};
- if(!cards.length&&!v.sosial.trim()&&!v.mandiri.trim()&&!v.catO.trim()&&!pending.length){try{localStorage.removeItem(draftKey())}catch(_){}showDraft('Draf tersimpan otomatis di HP ini.');return}
- let msg='Draf tersimpan otomatis · '+jam(d.t);
- try{try{localStorage.setItem(draftKey(),JSON.stringify(d))}catch(_){d.foto=[];localStorage.setItem(draftKey(),JSON.stringify(d));msg='Draf tersimpan tanpa foto (penyimpanan HP penuh) · '+jam(d.t)}}catch(_){msg='Draf tidak bisa disimpan di perangkat ini'}
- showDraft(msg)},600)}
-function restoreDraft(){let d=null;try{d=JSON.parse(localStorage.getItem(draftKey())||'null')}catch(_){}
- if(!d)return;
- DF.forEach(id=>{const el=$('#'+id);if(!el||d.v[id]===undefined)return;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===d.v[id]))return;el.value=d.v[id]});
- ['mood','fokus','bintang'].forEach(n=>{const r=document.querySelector(`input[name=${n}][value="${d[n]}"]`);if(r)r.checked=true});
- if(!pending.length&&d.foto&&d.foto.length)pending=d.foto;
- if(!cards.length&&d.cards&&d.cards.length)cards=d.cards;
- if($('#anak').value)selKid=+$('#anak').value;
- showDraft('Draf dipulihkan · disimpan '+jam(d.t))}
+function saveDraft(){clearTimeout(dT);dT=setTimeout(writeDraft,600)}
+function writeDraft(){clearTimeout(dT);
+  if(!me||page!=='form'||!$('#f')||editLap||menyimpan||!fKid)return;
+  const key=draftKey(fKid,fTgl),v={};DF.forEach(id=>v[id]=$('#'+id).value);v.anak=String(fKid);v.tgl=fTgl;
+  const pk=n=>{const x=document.querySelector(`input[name=${n}]:checked`);return x?x.value:''};
+  const d={t:Date.now(),v,mood:pk('mood'),fokus:pk('fokus'),bintang:pk('bintang'),cards,foto:pending};
+  if(!cards.length&&!v.sosial.trim()&&!v.mandiri.trim()&&!v.catO.trim()&&!pending.length){try{localStorage.removeItem(key)}catch(_){}showDraft('Draf tersimpan otomatis di HP ini.');return}
+  let msg='Draf tersimpan otomatis · '+jam(d.t);
+  try{try{localStorage.setItem(key,JSON.stringify(d))}catch(_){d.foto=[];localStorage.setItem(key,JSON.stringify(d));msg='Draf tersimpan tanpa foto (penyimpanan HP penuh) · '+jam(d.t)}}catch(_){msg='Draf tidak bisa disimpan di perangkat ini'}
+  showDraft(msg)}
+function pindahDraftLama(){try{const k='draft:'+me.id,d=JSON.parse(localStorage.getItem(k)||'null');if(!d||!d.v)return;localStorage.setItem(draftKey(d.v.anak,d.v.tgl||today),JSON.stringify(d));localStorage.removeItem(k)}catch(_){}}
+function drafLain(){const p=draftKey(fKid,''),l=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(p)&&k.slice(p.length)!==fTgl)l.push(k.slice(p.length))}}catch(_){}
+  const e=$('#drafLain');if(e)e.innerHTML=l.sort().map(t=>`<button type="button" class="sm" style="margin:0 6px 6px 0" data-act="bukadraf" data-tgl="${esc(t)}">Ada draf ${esc(sh(t))}, buka</button>`).join('')}
+function restoreDraft(){pindahDraftLama();drafLain();let d=null;try{d=JSON.parse(localStorage.getItem(draftKey(fKid,fTgl))||'null')}catch(_){}
+  if(!d)return;
+  ['sosial','mandiri','catO'].forEach(id=>{const el=$('#'+id);if(el&&d.v[id]!==undefined)el.value=d.v[id]});
+  ['mood','fokus','bintang'].forEach(n=>{const r=document.querySelector(`input[name=${n}][value="${d[n]}"]`);if(r)r.checked=true});
+  pending=d.foto||[];cards=d.cards||[];
+  showDraft('Draf dipulihkan · disimpan '+jam(d.t))}
+function gantiAnak(){const id=+$('#anak').value;if(id===fKid)return;writeDraft();selKid=id;cards=[];pending=[];render()}
+function gantiTanggal(){const t=$('#tgl').value||today;if(t===fTgl)return;
+  let ada=false;try{ada=!!localStorage.getItem(draftKey(fKid,t))}catch(_){}
+  writeDraft();selTgl=t;
+  if(ada){cards=[];pending=[];render();return}
+  try{localStorage.removeItem(draftKey(fKid,fTgl))}catch(_){}fTgl=t;writeDraft();drafLain()}
 
 const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const MAXB=600*1024;
@@ -1409,15 +1409,15 @@ async function compress(f){
  if(f.type==='image/jpeg'&&after>=f.size&&f.size<=MAXB)return{src:o,before:f.size,after:f.size};
  return{src,before:f.size,after}}
 async function onFoto(e){const fs=[...e.target.files];e.target.value='';
- for(const f of fs){try{const r=await compress(f);pending.push({...r,cap:f.name.replace(/\.[^.]+$/,'')});drawPrev();saveDraft()}catch(_){toast('Foto "'+f.name+'" tidak bisa dikecilkan, jadi tidak diunggah. Coba pilih foto lain.',true,'Foto ditolak')}}}
+ const a=fKid;for(const f of fs){try{const r=await compress(f);if(a!==fKid){toast('Anak sudah diganti, foto tidak ditambahkan.',true);return}pending.push({...r,cap:f.name.replace(/\.[^.]+$/,'')});drawPrev();saveDraft()}catch(_){toast('Foto "'+f.name+'" tidak bisa dikecilkan, jadi tidak diunggah. Coba pilih foto lain.',true,'Foto ditolak')}}}
 function drawPrev(){const p=$('#prev');if(!p)return;p.innerHTML=pending.map((f,i)=>`<figure class="pic" style="margin:0"><img src="${f.src}" alt=""><div><input aria-label="Keterangan foto" value="${esc(f.cap)}" data-i="${i}" style="padding:4px 6px;font-size:12px"><small class="gn" style="margin-top:4px">${f.before===f.after?kb(f.before)+(f.err?' (tidak dikecilkan)':' (sudah kecil)'):kb(f.before)+' → '+kb(f.after)}</small><button type="button" class="sm" style="margin-top:4px;padding:3px 9px" data-act="rmfoto" data-i="${i}">Buang</button></div></figure>`).join('');p.querySelectorAll('input').forEach(i=>i.oninput=()=>pending[i.dataset.i].cap=i.value)}
 
 
 function toast(t,err,h){const e=$('#toast');e.innerHTML=`<div class="pop${err?' bad':''}">${face(err?'Bingung':'Senang',76)}<b>${h||(err?'Oops!':'Berhasil!')}</b><p>${esc(t)}</p></div>`;e.hidden=false;e.onclick=()=>e.hidden=true;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,err?3200:2200)}
-document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.target.dataset.lock)e.target.hidden=true;return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.sel){openPick(d.sel);return}if(d.opt!==undefined){pickOpt(d);return}
+document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.target.dataset.lock)e.target.hidden=true;return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(menyimpan){return}if(d.sel){openPick(d.sel);return}if(d.opt!==undefined){pickOpt(d);return}
  if(d.act==='out'){await sb.auth.signOut();me=null;USERS=[];reports=[];KIDS.length=0;page='home';pending=[];cards=[];selKid=null;editId=null;editLap=null;render();toast('Anda sudah keluar',false,'Sampai jumpa!')}
  else if(d.act==='help')toast('Hubungi admin sekolah untuk bantuan',false,'Bantuan')
- else if(d.page){if(editLap){cards=[];pending=[]}editLap=null;page=d.page;render();window.scrollTo(0,0)}
+ else if(d.page){writeDraft();if(page==='form'||editLap){cards=[];pending=[]}editLap=null;selTgl=null;page=d.page;render();window.scrollTo(0,0)}
  else if(d.kid){selKid=+d.kid;page='kid';render();window.scrollTo(0,0)}
  else if(d.kid2){selKid=+d.kid2;render()}
  else if(d.mo){selMon=d.mo;render()}
@@ -1428,23 +1428,25 @@ document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.tar
  else if(d.act==='savek')saveKid()
  else if(d.act==='editk'){editKid=+d.id;render();$('#kf').scrollIntoView({behavior:'smooth'})}
  else if(d.act==='cancelk'){editKid=null;render()}
- else if(d.act==='delk')delKid(d.id)
+ else if(d.act==='delk'){const k=KIDS.find(x=>x.id===+d.id);if(confirm('Hapus profil anak '+(k?k.nama:'ini')+'?'))delKid(d.id)}
  else if(d.act==='rmfoto'){pending.splice(+d.i,1);drawPrev();saveDraft()}
  else if(d.act==='prselesai')prToggle(+d.id)
  else if(d.act==='rxbuka')openRx(+d.id)
  else if(d.act==='rxpilih')rxSimpan(+d.id,d.k)
- else if(d.act==='more'){const w=b.closest('.catw'),c=w&&w.querySelector('.cat');if(c){c.classList.toggle('clip');b.textContent=c.classList.contains('clip')?'Selengkapnya':'Lebih sedikit'}}
  else if(d.act==='addmapel')openMapel()
  else if(d.act==='pilihmapel'){cards.push({mapel:d.m,topik:'',durasi:30,capaian:'Tercapai',cat:'',pr:'',tenggat:''});$('#picker').hidden=true;drawCards();saveDraft()}
  else if(d.act==='rmmapel'){cards.splice(+d.i,1);drawCards();saveDraft()}
  else if(d.act==='salin')openSalin()
+  else if(d.act==='bukadraf'){writeDraft();selTgl=d.tgl;cards=[];pending=[];render()}
+  else if(d.act==='ulangfoto')ulangFoto(+d.id)
+  else if(d.act==='muatulang'){if(await loadAll())render()}
  else if(d.act==='salinpilih')salinDari(+d.id)
  else if(d.act==='editlap'){const r=reports.find(x=>x.id===+d.id);if(r){editLap=r.id;selKid=r.anak;pending=[];cards=[];page='form';render();window.scrollTo(0,0)}}
  else if(d.act==='cancellap'){editLap=null;pending=[];cards=[];page='kid';render();window.scrollTo(0,0)}
- else if(d.act==='cleardraft'){try{localStorage.removeItem(draftKey())}catch(_){}pending=[];cards=[];render();toast('Draf sudah dihapus',false,'Terhapus')}
+ else if(d.act==='cleardraft'){clearTimeout(dT);try{localStorage.removeItem(draftKey(fKid,fTgl))}catch(_){}pending=[];cards=[];render();toast('Draf sudah dihapus',false,'Terhapus')}
  else if(d.act==='edit'){editId=d.id;render();$('#uf').scrollIntoView({behavior:'smooth'})}
  else if(d.act==='cancel'){editId=null;render()}
- else if(d.act==='del')delUser(d.id)});
+ else if(d.act==='del'){const u=USERS.find(x=>x.id===d.id);if(confirm('Hapus pengguna '+(u?u.nama:'ini')+'?'))delUser(d.id)}});
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){me=null;cards=[];pending=[];editLap=null;reports=[];render()}});
 function splash(on){let e=$('#splash');if(!on){if(e)e.remove();return}if(e)return;e=document.createElement('div');e.id='splash';e.setAttribute('role','status');e.innerHTML='<span class="spin big"></span><p>Memuat laporan...</p>';document.body.appendChild(e)}
 async function boot(){
@@ -1463,15 +1465,12 @@ html,body{overscroll-behavior-y:contain}
 @keyframes putar{to{transform:rotate(360deg)}}
 .nav button{position:relative;transition:transform .15s,color .2s}
 .nav button:active{transform:scale(.9)}
-@media(max-width:899px){.nav::after{content:'';position:absolute;top:-1px;height:3px;width:32px;border-radius:0 0 4px 4px;background:#1f6f9f;left:calc((var(--i,0) + .5) * 100% / var(--n,4));margin-left:-16px;transition:left .35s cubic-bezier(.34,1.4,.64,1)}}
-@media(prefers-reduced-motion:reduce){.nav::after,#ptr{transition:none}}
+@media(prefers-reduced-motion:reduce){#ptr{transition:none}}
 </style>
 <div id="ptr" aria-hidden="true"><i></i></div>
 <script>
 (()=>{
 const nav=$('#nav'),p=document.getElementById('ptr'),ic=p.firstChild;
-const geser=()=>{const b=[...nav.children],i=b.findIndex(x=>x.getAttribute('aria-current')==='page');if(i<0)return;nav.style.setProperty('--n',b.length);nav.style.setProperty('--i',i)};
-new MutationObserver(geser).observe(nav,{childList:true});geser();
 let y0=null,d=0,sibuk=false;
 const taruh=v=>p.style.transform=`translateY(${v}px)`;
 addEventListener('touchstart',e=>{d=0;y0=!sibuk&&me&&page!=='form'&&scrollY<=0&&e.touches.length===1&&!e.target.closest('.toast,.harib,#tirai')?e.touches[0].clientY:null},{passive:true});

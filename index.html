@@ -846,6 +846,132 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{ba
 @media(min-width:900px){.nav{background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-right:1px solid rgba(255,255,255,.7)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.wkd,.stats div,.pop,.lgf{background:rgba(255,255,255,.88)}.nav{background:rgba(255,255,255,.95)}}
 @media(prefers-reduced-transparency:reduce){.card,.wkd,.stats div,.pop,.lgf,.nav{background:rgba(255,255,255,.95);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* ============================================================
+   FIX: Motion rapi & #splash benar-benar di tengah layar
+   Tempel tepat sebelum </style> (sebelum <style id="faces">)
+   ============================================================ */
+
+/* 1. Pindahkan safe-area dari :root ke kontainer masing-masing */
+:root{
+  padding-top:0;
+  padding-bottom:0;
+}
+html{scroll-behavior:auto}
+body{overflow-x:hidden;overflow-x:clip;background-attachment:scroll}
+body.lg{background-attachment:scroll}
+
+.wrap{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.lgw2{padding-top:calc(32px + env(safe-area-inset-top,0px))}
+@media(max-width:899px){
+  .kh{
+    margin-top:calc(-16px - env(safe-area-inset-top,0px));
+    padding-top:calc(16px + env(safe-area-inset-top,0px));
+  }
+}
+@media(min-width:900px){
+  .wrap{padding-top:calc(34px + env(safe-area-inset-top,0px))}
+  .nav{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+}
+
+/* 2. Bersihkan animasi dobel, scroll-timeline jitter, & bar atas */
+body::after{display:none;animation:none}
+
+#main>*,
+.wkc>*,
+.ulist>*,
+.pics>*{
+  animation:none;
+  animation-timeline:auto;
+  animation-range:normal;
+}
+
+@keyframes appEnter{
+  from{opacity:0;transform:translate3d(0,8px,0)}
+  to{opacity:1;transform:none}
+}
+#main>:not(#splash){
+  animation:appEnter .24s cubic-bezier(.22,1,.36,1) backwards;
+}
+
+@keyframes popClean{
+  from{opacity:0;transform:scale(.96)}
+  to{opacity:1;transform:none}
+}
+.pop{animation:popClean .2s cubic-bezier(.22,1,.36,1) backwards}
+
+@keyframes logoInClean{
+  from{opacity:0;transform:translate3d(0,8px,0)}
+  to{opacity:1;transform:none}
+}
+.logo-line{animation:logoInClean .36s cubic-bezier(.22,1,.36,1) backwards}
+
+.nav [aria-current=page],
+.nav [aria-current=page] .ni{animation:none}
+
+/* 3. Splash / logo loading center penuh layar */
+#splash[hidden]{display:none!important}
+#splash{
+  position:fixed;
+  top:0;right:0;bottom:0;left:0;
+  inset:0;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  z-index:999;
+  margin:0;
+  padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  text-align:center;
+  background:linear-gradient(180deg,#8cc4ea 0%,#dcedf8 70%,#fff 100%);
+  color:#12324f;
+  overflow:hidden;
+  box-sizing:border-box;
+  animation:splashIn .18s ease-out backwards;
+}
+#splash>*{
+  flex:none;
+  max-width:100%;
+  margin:0 auto;
+}
+#splash>img,
+#splash>svg{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:min(240px,68vw);
+  max-height:36vh;
+}
+#splash .logo-line{
+  width:100%;
+  max-width:260px;
+  height:auto;
+}
+#splash .spin.big{
+  width:44px;
+  height:44px;
+  border-width:4px;
+  vertical-align:middle;
+}
+#splash p{
+  margin:0;
+  font-size:15px;
+  font-weight:600;
+  line-height:1.4;
+}
+
+/* 4. Hormati prefers-reduced-motion */
+@media(prefers-reduced-motion:reduce){
+  #main>:not(#splash),
+  .pop,
+  .logo-line,
+  #splash{animation:none!important}
+  .spin{animation-duration:1.8s}
+}
+
 </style>
 <style id="faces">
 /* FACES:START - stiker emoticon (Naver Talk) + ikon tab bar, build 2026-10-29 */

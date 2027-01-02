@@ -1271,7 +1271,7 @@ const targetUntuk=(anak,c)=>(targets||[]).filter(t=>t.anak_id===anak&&t.mapel===
 function targetForm(c){
  if(!targets)return '<p class="gn">Target belum bisa dimuat. Laporan tetap bisa disimpan; observasi lama tidak berubah.</p>';
  const l=targetUntuk(formAnak(),c);
- return `<label>Target belajar (opsional)</label>${l.map(t=>{const o=c.obs?.[t.id]||{};return `<details class="tgt" ${o.status?'open':''}><summary><b>${esc(t.judul)}</b></summary><div class="chips">${['','Tercapai','Sebagian','Belum tercapai'].map(v=>`<label><input type="radio" name="tg${t.id}" data-tg="${t.id}" data-k="status" value="${v}" ${(o.status||'')===v?'checked':''}><span>${v||'Tidak dinilai'}</span></label>`).join('')}</div>
+ return `<label>Target belajar (opsional)</label>${l.map(t=>{const o=c.obs?.[t.id]||{};return `<details class="tgt" open><summary><b>${esc(t.judul)}</b></summary><div class="chips">${['','Tercapai','Sebagian','Belum tercapai'].map(v=>`<label><input type="radio" name="tg${t.id}" data-tg="${t.id}" data-k="status" value="${v}" ${(o.status||'')===v?'checked':''}><span>${v||'Tidak dinilai'}</span></label>`).join('')}</div>
  <label>Observasi</label><textarea data-tg="${t.id}" data-k="catatan" maxlength="1000">${esc(o.catatan||'')}</textarea>
  <label>Bukti perkembangan</label><textarea data-tg="${t.id}" data-k="bukti" maxlength="1000">${esc(o.bukti||'')}</textarea></details>`}).join('')}<button type="button" class="sm" data-act="targetbaru" data-m="${esc(c.mapel)}">+ Target baru</button>`}
 function obsLama(lapMapelId){const o={};(targets||[]).forEach(t=>(t.observasi_target||[]).forEach(x=>{if(x.laporan_mapel_id===lapMapelId)o[t.id]={status:x.status,catatan:x.catatan,bukti:x.bukti,ada:true}}));return o}
@@ -1447,6 +1447,8 @@ async function simpan(){const v=id=>$('#'+id).value.trim(),r=n=>document.querySe
  if(!cards.length){toast('Tambahkan minimal satu mata pelajaran dulu',true,'Belum lengkap');return}
  const k0=cards.findIndex(c=>!String(c.topik).trim());
  if(k0>=0){const el=document.querySelector(`.mp[data-i="${k0}"] [data-f=topik]`);if(el)el.focus();toast('Isi materi untuk '+cards[k0].mapel,true,'Belum lengkap');return}
+ for(const c of cards){const t=targetUntuk(formAnak(),c).find(t=>{const o=c.obs?.[t.id];return o&&!o.status&&(String(o.catatan||'').trim()||String(o.bukti||'').trim())});
+  if(t){toast('Pilih capaian untuk target "'+t.judul+'" di '+c.mapel,true,'Belum lengkap');return}}
  const idUbah=editLap,foto=pending.slice(),isi=cards.map(c=>({...c})),kunci=draftKey(fKid,fTgl);
  menyimpan=true;clearTimeout(dT);
  const btn=$('#simpan');btn.disabled=true;btn.textContent='Menyimpan...';

@@ -1588,7 +1588,7 @@ boot();
 </script>
 <style id="efek">
 html,body{overscroll-behavior-y:contain}
-#ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(20,50,74,.22);display:grid;place-items:center;z-index:30;transform:translateY(-60px);transition:transform .25s;pointer-events:none}
+#ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(20,50,74,.22);display:grid;place-items:center;z-index:30;transform:translateY(-60px);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none}
 #ptr i{width:20px;height:20px;border-radius:50%;border:3px solid #1f6f9f;border-top-color:transparent}
 #ptr.muat i{animation:putar .7s linear infinite}
 @keyframes putar{to{transform:rotate(360deg)}}
@@ -1601,7 +1601,7 @@ html,body{overscroll-behavior-y:contain}
 (()=>{
 const nav=$('#nav'),p=document.getElementById('ptr'),ic=p.firstChild;
 let y0=null,d=0,sibuk=false;
-const taruh=v=>p.style.transform=`translateY(${v}px)`;
+const taruh=v=>{p.style.transform=`translateY(${v}px)`;p.style.opacity=v>-60?1:0};
 addEventListener('touchstart',e=>{d=0;y0=!sibuk&&me&&page!=='form'&&scrollY<=0&&e.touches.length===1&&!e.target.closest('.toast,.harib,#tirai')?e.touches[0].clientY:null},{passive:true});
 addEventListener('touchmove',e=>{if(y0===null)return;d=Math.max(0,e.touches[0].clientY-y0);p.style.transition='none';taruh(Math.min(d*.5,80)-60);ic.style.transform=`rotate(${d*2}deg)`},{passive:true});
 const lepas=async e=>{if(y0===null)return;y0=null;p.style.transition='';ic.style.transform='';

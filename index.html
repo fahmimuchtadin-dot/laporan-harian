@@ -1190,7 +1190,6 @@ button:not(:disabled):active,.primary:not(:disabled):active,summary.haris:active
 .stat4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:640px){.stat4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #main .stat4 button{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:2px 8px;text-align:left;margin:0;padding:12px;min-height:72px;border-radius:14px;border:1.5px solid transparent;background:#fff;background:color-mix(in srgb,var(--c) 9%,#fff);color:#1C2D3B;box-shadow:none}
-#main .stat4 button[aria-pressed=true]{border-color:var(--c)}
 .stat4 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;color:var(--c)}
 .stat4 b{font:600 24px Fredoka,sans-serif}.stat4 span{grid-column:1/-1;font-size:12px}
 .pg-blok{margin-top:24px;max-width:640px;color:#1C2D3B}.pg-blok h3{margin:0;font:600 18px Fredoka,sans-serif}
@@ -1201,12 +1200,11 @@ button:not(:disabled):active,.primary:not(:disabled):active,summary.haris:active
 .tm>summary em::after{content:' ▾'}.tm[open]>summary em::after{content:' ▴'}
 .tm>summary small{grid-column:1/-1;font-weight:500;font-size:12px;color:#5F7385}
 .tm>.tgt{border-bottom:0;border-top:1px solid #E6EDF3}
+.tk{padding:0;margin:0;border-top:1px solid #E6EDF3;border-radius:0}.tk .tgt .tag{display:none}.tk>.tgt{padding-left:10px}
 .sb{grid-column:1/-1;display:flex;height:8px;border-radius:999px;overflow:hidden;background:#E6EDF3}
 .stx{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap}.stx i{width:8px;height:8px;border-radius:50%}
 .tm .tgt summary b{flex:1 1 0;order:0;min-width:0}
 .tgt .lama{border-left:2px solid #E6EDF3;padding-left:10px;margin:8px 0}
-.akt{padding:10px 0;border-bottom:1px solid #DFE7EE;font-size:13px}.akt>div{display:flex;justify-content:space-between;gap:10px;margin-top:4px}.akt span:first-child{min-width:0;overflow-wrap:anywhere}
-.pg-blok>.sm{margin-top:10px;min-height:44px}
 .pg-detail{margin-top:24px;max-width:640px}.pg-detail>summary{cursor:pointer;list-style:none;background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;color:#1C2D3B}
 .pg-detail>summary b{display:block;font:600 16px Fredoka,sans-serif}.pg-detail>summary b::after{content:' ▾'}.pg-detail[open]>summary b::after{content:' ▴'}.pg-detail>summary small{color:#5F7385;font-size:12px}
 </style>
@@ -1291,7 +1289,7 @@ function drawCards(){const e=$('#cards');if(!e)return;
  <label>PR untuk di rumah (opsional)</label><textarea data-f="pr" placeholder="Contoh: Kerjakan halaman 12 nomor 1 sampai 5">${esc(c.pr||'')}</textarea>
  <label>PR dikumpulkan tanggal (opsional)</label><input data-f="tenggat" type="date" value="${esc(c.tenggat||'')}">${targetForm(c)}</div>`}).join(''):'<p class="gn" style="margin:0 0 8px">Belum ada mata pelajaran. Ketuk tombol di bawah untuk menambah.</p>'}
 const formAnak=()=>+$('#anak').value;
-const targetUntuk=(anak,c)=>(targets||[]).filter(t=>t.anak_id===anak&&t.mapel===c.mapel&&(!t.diarsipkan_pada||c.obs?.[t.id]?.ada));
+const targetUntuk=(anak,c)=>(targets||[]).filter(t=>t.anak_id===anak&&t.mapel===c.mapel&&(c.obs?.[t.id]?.ada||(!t.diarsipkan_pada&&statusKini(t)!=='Tercapai')));
 function targetForm(c){
  if(!targets)return '<p class="gn">Target belum bisa dimuat. Laporan tetap bisa disimpan; observasi lama tidak berubah.</p>';
  const l=targetUntuk(formAnak(),c);
@@ -1380,14 +1378,10 @@ function progView(){const ks=kids();if(!ks.length)return empty('Belum ada anak t
  let cal=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<div class="dy"><small>${d}</small></div>`).join('')+'<span></span>'.repeat(off);
  for(let d=1;d<=dim;d++){const dt=selMon+'-'+String(d).padStart(2,'0'),r=rs.find(q=>q.tgl===dt);cal+=`<div class="dy${r?' ada':''}">${r?face(r.mood,42):'<span class="nod"></span>'}<small>${d}</small></div>`}
  const B=(t,v,c,ket)=>`<div class="pb"><span>${t}</span><b>${v}%</b><div><i style="width:${v}%;background:${c}"></i></div><small>${ket}</small></div>`;
- const baru=rs.slice().sort((a,b)=>b.tgl.localeCompare(a.tgl)).slice(0,3);
  return `<h2 class="ph">Progres<small>Pantau perjalanan belajar anak</small></h2>
  <div class="pg-filter"><div><label for="pgAnak">Anak</label><select id="pgAnak" onchange="selKid=+this.value;render()">${ks.map(k=>`<option value="${k.id}" ${k.id===selKid?'selected':''}>${esc(k.nama)}</option>`).join('')}</select></div>
  <div><label for="pgBulan">Periode</label><select id="pgBulan" onchange="selMon=this.value;render()">${ms.map(m=>`<option value="${m}" ${m===selMon?'selected':''}>${lbl(m)}</option>`).join('')}</select></div></div>
  ${progTarget(selKid)}
- <div class="pg-blok"><h3>Aktivitas terbaru</h3><p class="gn">${nm(selMon)}</p>
- ${baru.map(r=>`<div class="akt"><b>${esc(fmt(r.tgl))}</b>${r.mapel.map(m=>`<div><span>${esc(m.mapel)}: ${esc(m.topik)}</span>${titik(m.capaian)}</div>`).join('')}</div>`).join('')||'<p class="gn">Belum ada laporan di bulan ini.</p>'}
- <button type="button" class="sm" data-kid="${selKid}">Lihat semua riwayat laporan</button></div>
  <details class="pg-detail" ${detailBuka?'open':''} ontoggle="detailBuka=this.open"><summary><b>Detail ${nm(selMon)}</b><small>Kalender, capaian mapel, fokus, suasana hati, bintang</small></summary>
  <div class="card viz"><h3>${nm(selMon)}</h3><small style="color:var(--mute)">${filled} hari ada laporan · ${n} laporan</small><div class="wstrip">${cal}</div></div>
  ${(()=>{const g={};rs.forEach(r=>r.mapel.forEach(m=>{const o=g[m.mapel]=g[m.mapel]||{n:0,t:0,mnt:0};o.n++;o.mnt+=(+m.durasi||0);if(m.capaian==='Tercapai')o.t++}));const k=MAPEL.concat('Lainnya').filter(x=>g[x]);return k.length?`<div class="card viz"><h3>Per mata pelajaran</h3>${k.map(x=>{const o=g[x],pc=Math.round(o.t/o.n*100),[bg]=mc(x);return `<div class="pb"><span>${x}</span><b>${pc}%</b><div><i style="width:${pc}%;background:${bg}"></i></div><small>${o.n} kali · ${o.mnt} menit · ${o.t} dari ${o.n} tercapai</small></div>`}).join('')}</div>`:''})()}
@@ -1438,17 +1432,20 @@ const ST=[['Tercapai','#16A34A','<path d="M5 12l5 5L19 7"/>'],['Sebagian','#D977
 const warnaSt=s=>(ST.find(x=>x[0]===s)||ST[3])[1];
 const statusKini=t=>riwayat(t)[0]?.status||'Belum diobservasi';
 const titik=s=>`<span class="stx"><i style="background:${warnaSt(s)}"></i>${esc(s)}</span>`;
-let fStatus='',detailBuka=false;
+let fStatus='',detailBuka=false;const tmBuka=new Set();
 function progTarget(anak){
  const kosong=p=>`<div class="pg-blok"><h3>Target per mata pelajaran</h3><p class="gn">${p}</p></div>`;
  if(!targets)return kosong('Target belum bisa dimuat. Tarik layar ke bawah untuk mencoba lagi.');
  const aktif=targets.filter(t=>t.anak_id===anak&&!t.diarsipkan_pada),hit=(l,x)=>l.filter(t=>statusKini(t)===x).length;
- const kartu=`<div class="stat4" role="group" aria-label="Ringkasan status target, ketuk untuk menyaring">${ST.map(([x,c,ik])=>`<button type="button" data-fs="${x}" aria-pressed="${fStatus===x}" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ik}</svg><b>${hit(aktif,x)}</b><span>${x}</span></button>`).join('')}</div>`;
+ const kartu=`<div class="stat4" role="group" aria-label="Ringkasan status target, ketuk untuk melihat daftarnya">${ST.map(([x,c,ik])=>`<button type="button" data-fs="${x}" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ik}</svg><b>${hit(aktif,x)}</b><span>${x}</span></button>`).join('')}</div>`;
  if(!aktif.length)return kartu+kosong('Belum ada target aktif untuk anak ini.');
- const grup=MAPEL.concat('Lainnya').map(m=>{const l=aktif.filter(t=>t.mapel===m),tampil=l.filter(t=>!fStatus||statusKini(t)===fStatus);if(!tampil.length)return '';
+ const grup=MAPEL.concat('Lainnya').map(m=>{const l=aktif.filter(t=>t.mapel===m);if(!l.length)return '';
   const ada=ST.filter(([x])=>hit(l,x));
-  return `<details class="tm" ${fStatus?'open':''}><summary><span>${esc(m)}</span><em>${l.length} target aktif</em><div class="sb" aria-hidden="true">${ada.map(([x,c])=>`<i style="flex:${hit(l,x)};background:${c}"></i>`).join('')}</div><small>${ada.map(([x])=>`${hit(l,x)} ${x.toLowerCase()}`).join(', ')}</small></summary>${tampil.map(t=>targetKartu(t,true)).join('')}</details>`}).join('');
- return `${kartu}<div class="pg-blok"><h3>Target per mata pelajaran</h3><p class="gn">${aktif.length} target aktif${fStatus?`, disaring: ${fStatus.toLowerCase()}. Ketuk lagi kartunya untuk menampilkan semua.`:'. Status mengikuti observasi terakhir.'}</p>${grup||'<p class="gn">Tidak ada target dengan status itu.</p>'}</div>`}
+  return `<details class="tm"><summary><span>${esc(m)}</span><em>${l.length} target aktif</em><div class="sb" aria-hidden="true">${ada.map(([x,c])=>`<i style="flex:${hit(l,x)};background:${c}"></i>`).join('')}</div><small>${ada.map(([x])=>`${hit(l,x)} ${x.toLowerCase()}`).join(', ')}</small></summary>${l.map(t=>targetKartu(t,true)).join('')}</details>`}).join('');
+ return `${kartu}<div class="pg-blok"><h3>Target per mata pelajaran</h3><p class="gn">${aktif.length} target aktif. Status mengikuti observasi terakhir.</p>${grup}</div>`}
+function statusView(){const k=KIDS.find(x=>x.id===selKid),l=(targets||[]).filter(t=>t.anak_id===selKid&&!t.diarsipkan_pada&&statusKini(t)===fStatus);
+ return `<h2 class="ph">${esc(fStatus)}<small>${esc(k.nama)} · ${l.length} target</small></h2><button type="button" class="sm" data-page="prog">‹ Progres</button>
+ <div class="pg-blok">${MAPEL.concat('Lainnya').map(m=>{const g=l.filter(t=>t.mapel===m);return g.length?`<h3>${esc(m)}</h3><div class="tm">${g.map(targetBaca).join('')}</div>`:''}).join('')||`<p class="gn">${targets?'Tidak ada target dengan status ini.':'Target belum bisa dimuat. Tarik layar ke bawah untuk mencoba lagi.'}</p>`}</div>`}
 function targetBaca(t){const h=riwayat(t),isi=o=>`${o.catatan?`<p>${esc(o.catatan)}</p>`:''}${o.bukti?`<p>Bukti: ${esc(o.bukti)}</p>`:''}`;
  return `<details class="tgt"><summary><b>${esc(t.judul)}</b>${titik(statusKini(t))}</summary>${t.deskripsi?`<p class="gn">${esc(t.deskripsi)}</p>`:''}
  ${h[0]?`<div class="obs"><small>Observasi terbaru · ${esc(fmt(tglObs(h[0])))}</small>${isi(h[0])}</div>`:'<p class="gn">Belum ada observasi.</p>'}
@@ -1461,7 +1458,7 @@ function targetKartu(t,baca){if(baca)return targetBaca(t);const h=riwayat(t),st=
 function targetBlok(anak){
  if(!targets)return '<div class="card viz"><h3>Target belajar</h3><p class="gn">Target belum bisa dimuat. Tarik layar ke bawah untuk mencoba lagi.</p></div>';
  const l=targets.filter(t=>t.anak_id===anak).sort((a,b)=>MAPEL.concat('Lainnya').indexOf(a.mapel)-MAPEL.concat('Lainnya').indexOf(b.mapel)),aktif=l.filter(t=>!t.diarsipkan_pada),arsip=l.filter(t=>t.diarsipkan_pada);
- return `<div class="card viz"><h3>Target belajar</h3>${aktif.map(t=>targetKartu(t)).join('')||'<p class="gn">Belum ada target.</p>'}${arsip.length?`<details class="tarsip"><summary>Diarsipkan (${arsip.length})</summary>${arsip.map(t=>targetKartu(t)).join('')}</details>`:''}${me.role==='pendamping'?'<button class="sm" style="margin-top:10px" data-act="targetbaru">+ Target baru</button>':''}</div>`}
+ return `<div class="card viz"><h3>Target belajar</h3>${[...new Set(aktif.map(t=>t.mapel))].map(m=>{const g=aktif.filter(t=>t.mapel===m),k=anak+':'+MAPEL.indexOf(m);return `<details class="tm tk" data-k="${k}" ${tmBuka.has(k)?'open':''} ontoggle="tmBuka[this.open?'add':'delete'](this.dataset.k)"><summary><span>${esc(m)}</span><em>${g.length} target</em></summary>${g.map(t=>targetKartu(t)).join('')}</details>`}).join('')||'<p class="gn">Belum ada target.</p>'}${arsip.length?`<details class="tarsip"><summary>Diarsipkan (${arsip.length})</summary>${arsip.map(t=>targetKartu(t)).join('')}</details>`:''}${me.role==='pendamping'?'<button class="sm" style="margin-top:10px" data-act="targetbaru">+ Target baru</button>':''}</div>`}
 function openTarget(id,mapel){const t=id?targets?.find(x=>x.id===id):null,p=$('#picker');p.dataset.lock=1;
  p.innerHTML=`<div class="pop pk" role="dialog" aria-label="Target belajar"><b>${t?'Ubah target':'Target baru'}</b>
  <label for="tm">Mata pelajaran</label><select id="tm" ${t?'disabled':''}>${MAPEL.concat('Lainnya').map(m=>`<option ${(t?t.mapel:mapel)===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
@@ -1594,11 +1591,11 @@ function render(){
  const m=$('#main'),nav=$('#nav');
  if(!me){nav.hidden=true;m.innerHTML=loginView();$('#lf').onsubmit=login;$('#kode').oninput=fmtCode;return}
  nav.hidden=false;
- if(page!=='kid'&&!NAV[me.role].some(n=>n[0]===page))page=NAV[me.role][0][0];
- if(page==='kid'&&!kids().some(k=>k.id===selKid))page=NAV[me.role][0][0];
- nav.innerHTML=NAV[me.role].map(n=>`<button data-page="${n[0]}" aria-current="${n[0]===page||(page==='kid'&&n[0]==='home')?'page':'false'}"><i class="ni ni-${n[2]}" aria-hidden="true"></i><span>${n[1]}</span></button>`).join('');
+ if(page!=='kid'&&page!=='status'&&!NAV[me.role].some(n=>n[0]===page))page=NAV[me.role][0][0];
+ if((page==='kid'||page==='status')&&!kids().some(k=>k.id===selKid))page=NAV[me.role][0][0];
+ nav.innerHTML=NAV[me.role].map(n=>`<button data-page="${n[0]}" aria-current="${n[0]===page||(page==='kid'&&n[0]==='home')||(page==='status'&&n[0]==='prog')?'page':'false'}"><i class="ni ni-${n[2]}" aria-hidden="true"></i><span>${n[1]}</span></button>`).join('');
  if(gagalMuat){m.innerHTML='<div class="card" style="text-align:center"><h3>Gagal memuat</h3><p>Data tidak hilang. Periksa koneksi internet, lalu coba lagi.</p><button class="primary" data-act="muatulang">Coba lagi</button></div>';return}
-  m.innerHTML=({home:homeView,kid:kidView,form:formPage,prog:progView,prof:profView,user:userPage,anak:anakPage})[page]();
+  m.innerHTML=({home:homeView,kid:kidView,form:formPage,prog:progView,status:statusView,prof:profView,user:userPage,anak:anakPage})[page]();
  if(page==='form'&&$('#foto')){$('#foto').onchange=onFoto;$('#simpan').onclick=simpan;if(editLap){fKid=null;fillForm()}else{fKid=selKid;fTgl=selTgl||today;restoreDraft();$('#anak').onchange=gantiAnak;$('#tgl').onchange=gantiTanggal}drawCards();drawPrev();$('#f').addEventListener('input',cardInput);$('#f').addEventListener('change',cardInput);$('#f').addEventListener('input',e=>{if(!['anak','tgl'].includes(e.target.id))saveDraft()});$('#f').addEventListener('change',e=>{if(!['anak','tgl'].includes(e.target.id))saveDraft()})}
  if(page==='user'){$('#roleChips').onchange=ev=>{$('#ur').value=ev.target.value;toggleBoxes()};toggleBoxes()}
  enhance()
@@ -1689,7 +1686,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.tar
  else if(d.kid){selKid=+d.kid;page='kid';render();window.scrollTo(0,0)}
  else if(d.kid2){selKid=+d.kid2;render()}
  else if(d.mo){selMon=d.mo;render()}
- else if(d.fs!==undefined){fStatus=fStatus===d.fs?'':d.fs;render()}
+ else if(d.fs){fStatus=d.fs;page='status';render();window.scrollTo(0,0)}
  else if(d.act==='newcode')newCode(d.id)
  else if(d.act==='closepick'){const p=$('#picker');p.hidden=true;delete p.dataset.lock}
  else if(d.act==='copycode'){try{navigator.clipboard.writeText(d.kode).then(()=>toast('Kode disalin',false,'Tersalin!'),()=>toast(d.kode))}catch(_){toast(d.kode)}}

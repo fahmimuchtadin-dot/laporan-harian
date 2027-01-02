@@ -1178,6 +1178,13 @@ button:not(:disabled):active,.primary:not(:disabled):active,summary.haris:active
 .viz .bk svg{flex:none}
 .viz .bk svg path{fill:#FFD66B;stroke:#B98A1F}
 @media(prefers-reduced-motion:reduce){.ring,.kc .bar i,.viz .pb i,#main>.card.viz{animation:none!important}#main>.card.viz,.viz .dy{transition:none}}
+.tgt{border-bottom:1px solid #E6EDF3;padding:10px 0}
+.tgt summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:pointer;list-style:none;min-height:44px}
+.tgt summary b{flex:1 1 100%;order:3;font-size:14px;overflow-wrap:anywhere}
+.tgt summary .cap{margin-left:auto}
+.tgt p{margin:6px 0;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+.tgt .obs{margin:8px 0}.tgt .obs small{font-weight:700;color:#5F7385}
+.tarsip summary{cursor:pointer;color:#5F7385;padding:10px 0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1316,7 +1323,7 @@ function kidView(){const k=KIDS.find(x=>x.id===selKid),c=kc(k.id),s=stat(k.id);
  <div class="stats"><div><b>${s.n}</b><small>Laporan</small></div><div><b>${kr(k.id).filter(r=>r.tgl.startsWith(today.slice(0,7))).length}</b><small>Bulan ini</small></div><div><b>${s.fokus}%</b><small>Fokus</small></div></div>
  ${me.role==='pendamping'?'<button class="primary" style="margin:0 0 14px" data-page="form">Isi laporan hari ini</button>':''}
  ${me.role==='pendamping'?antre.filter(a=>a.anak===k.id).map(a=>`<div class="card"><p>${a.foto.length} foto belum terunggah.</p><button class="sm" data-act="ulangfoto" data-id="${a.lap}">Coba lagi</button></div>`).join(''):''}
- ${prAktif(k.id)}${repList(kr(k.id))}`}
+ ${prAktif(k.id)}${targetBlok(k.id)}${repList(kr(k.id))}`}
 function formPage(){const ks=kids();if(!ks.length)return empty('Belum ada anak tertaut ke akun Anda.');if(!ks.find(k=>k.id===selKid))selKid=ks[0].id;
  return `<h2 class="ph">${editLap?'Ubah laporan':'Isi laporan'}<small>${editLap?'Perbaiki isi laporan yang sudah disimpan':'Hanya untuk anak yang tertaut ke akun Anda'}</small></h2><form id="f" class="card" onsubmit="return false">
  <div class="gn" id="ds" aria-live="polite" style="margin:0 0 6px">Draf tersimpan otomatis di HP ini.</div><div id="drafLain"></div><label for="anak">Anak yang didampingi</label><select id="anak">${ks.map(k=>`<option value="${k.id}" ${k.id===selKid?'selected':''}>${esc(k.nama)} (kelas ${esc(k.kelas)})</option>`).join('')}</select>
@@ -1376,8 +1383,39 @@ async function loadAll(){
  if(me.role==='admin'){const{data:us,error:ue}=await sb.from('profiles').select('id,nama,peran,kelas').order('nama');
   if(ue){gagalMuat=true;return true}
   USERS=(us||[]).map(u=>({id:u.id,nama:u.nama,role:u.peran,kelas:u.kelas||'',childIds:[...LINK_P.filter(x=>x.pendamping_id===u.id),...LINK_O.filter(x=>x.ortu_id===u.id)].map(x=>x.anak_id)}))}
- else{USERS=[];await loadReports()}
+ else{USERS=[];await Promise.all([loadReports(),loadTargets()])}
 return true}
+// ===== Target pembelajaran =====
+let targets=[];
+async function loadTargets(){
+ // shortcut: satu permintaan (batas 1000 target); paginasi kalau sudah mendekati
+ const{data,error}=await sb.from('target_pembelajaran').select('id,anak_id,mapel,judul,deskripsi,diarsipkan_pada,observasi_target(id,status,catatan,bukti,created_at,laporan_mapel(laporan(tanggal)))').order('id');
+ targets=error?null:(data||[])}
+const tglObs=o=>o.laporan_mapel?.laporan?.tanggal||o.created_at.slice(0,10);
+function targetKartu(t){const h=[...(t.observasi_target||[])].sort((a,b)=>tglObs(b).localeCompare(tglObs(a))||b.created_at.localeCompare(a.created_at)),st=h[0]?.status;
+ const[bg,fg]=mc(t.mapel),arsip=!!t.diarsipkan_pada;
+ return `<details class="tgt"><summary><span class="tag" style="background:${bg};color:${fg}">${esc(t.mapel)}</span><b>${esc(t.judul)}</b><span class="cap ${{'Tercapai':'ok','Sebagian':'mid','Belum tercapai':'low'}[st]||''}">${st?esc(st):'Belum diobservasi'}</span></summary>
+ ${t.deskripsi?`<p>${esc(t.deskripsi)}</p>`:''}${h.map(o=>`<div class="obs"><small>${esc(fmt(tglObs(o)))} · ${esc(o.status)}</small>${o.catatan?`<p>${esc(o.catatan)}</p>`:''}${o.bukti?`<p>Bukti: ${esc(o.bukti)}</p>`:''}</div>`).join('')||'<p class="gn">Belum ada riwayat observasi.</p>'}
+ ${me.role==='pendamping'?`<div><button class="sm" data-act="ubahtarget" data-id="${t.id}">Ubah</button> <button class="sm" data-act="arsiptarget" data-id="${t.id}">${arsip?'Aktifkan lagi':'Arsipkan'}</button></div>`:''}</details>`}
+function targetBlok(anak){
+ if(!targets)return '<div class="card viz"><h3>Target belajar</h3><p class="gn">Target belum bisa dimuat. Tarik layar ke bawah untuk mencoba lagi.</p></div>';
+ const l=targets.filter(t=>t.anak_id===anak).sort((a,b)=>MAPEL.concat('Lainnya').indexOf(a.mapel)-MAPEL.concat('Lainnya').indexOf(b.mapel)),aktif=l.filter(t=>!t.diarsipkan_pada),arsip=l.filter(t=>t.diarsipkan_pada);
+ return `<div class="card viz"><h3>Target belajar</h3>${aktif.map(targetKartu).join('')||'<p class="gn">Belum ada target.</p>'}${arsip.length?`<details class="tarsip"><summary>Diarsipkan (${arsip.length})</summary>${arsip.map(targetKartu).join('')}</details>`:''}${me.role==='pendamping'?'<button class="sm" style="margin-top:10px" data-act="targetbaru">+ Target baru</button>':''}</div>`}
+function openTarget(id){const t=id?targets.find(x=>x.id===id):null,p=$('#picker');p.dataset.lock=1;
+ p.innerHTML=`<div class="pop pk" role="dialog" aria-label="Target belajar"><b>${t?'Ubah target':'Target baru'}</b>
+ <label for="tm">Mata pelajaran</label><select id="tm" ${t?'disabled':''}>${MAPEL.concat('Lainnya').map(m=>`<option ${t&&t.mapel===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
+ <label for="tj">Target</label><input id="tj" maxlength="200" value="${esc(t?t.judul:'')}" placeholder="Contoh: Membaca kalimat 4 kata">
+ <label for="td">Keterangan (opsional)</label><textarea id="td" maxlength="1000">${esc(t?t.deskripsi:'')}</textarea>
+ <button type="button" class="primary" data-act="simpantarget" data-id="${t?t.id:''}">Simpan target</button><button type="button" class="sm" style="width:100%;margin-top:8px" data-act="closepick">Batal</button></div>`;p.hidden=false}
+async function tulisTarget(q,pesan){menyimpan=true;
+ try{const{data,error}=await q.select('id');if(error||!data?.length)throw new Error(error?.message||'Tidak bisa menyimpan.');
+  const p=$('#picker');p.hidden=true;delete p.dataset.lock;await loadTargets();render();toast(pesan,false,'Tersimpan!')
+ }catch(x){toast(x.message,true,'Gagal menyimpan')}finally{menyimpan=false}}
+function simpanTarget(id){const judul=$('#tj').value.trim(),deskripsi=$('#td').value.trim();
+ if(!judul){$('#tj').focus();toast('Isi targetnya dulu',true,'Belum lengkap');return}
+ tulisTarget(id?sb.from('target_pembelajaran').update({judul,deskripsi}).eq('id',+id):sb.from('target_pembelajaran').insert({anak_id:selKid,mapel:$('#tm').value,judul,deskripsi}),'Target disimpan')}
+function arsipTarget(id){const t=targets.find(x=>x.id===id);if(!t)return;
+ tulisTarget(sb.from('target_pembelajaran').update({diarsipkan_pada:t.diarsipkan_pada?null:new Date().toISOString()}).eq('id',id),t.diarsipkan_pada?'Target aktif lagi':'Target diarsipkan')}
 async function loadReports(){
  const data=[];
  for(;;){const{data:d,error}=await sb.from('laporan').select('*,foto(id,path,keterangan,ukuran_byte,kedaluwarsa),laporan_mapel(*),laporan_reaksi(*)').order('tanggal',{ascending:false}).order('id',{ascending:false}).range(data.length,data.length+499);
@@ -1599,6 +1637,10 @@ document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.tar
  else if(d.act==='prselesai')prToggle(+d.id)
  else if(d.act==='rxbuka')openRx(+d.id)
  else if(d.act==='rxpilih')rxSimpan(+d.id,d.k)
+ else if(d.act==='targetbaru')openTarget()
+ else if(d.act==='ubahtarget')openTarget(+d.id)
+ else if(d.act==='simpantarget')simpanTarget(d.id)
+ else if(d.act==='arsiptarget')arsipTarget(+d.id)
  else if(d.act==='addmapel')openMapel()
  else if(d.act==='pilihmapel'){cards.push({mapel:d.m,topik:'',durasi:30,capaian:'Tercapai',cat:'',pr:'',tenggat:''});$('#picker').hidden=true;drawCards();saveDraft()}
  else if(d.act==='rmmapel'){cards.splice(+d.i,1);drawCards();saveDraft()}

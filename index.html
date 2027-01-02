@@ -1588,7 +1588,7 @@ boot();
 </script>
 <style id="efek">
 html,body{overscroll-behavior-y:contain}
-#ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(20,50,74,.22);display:grid;place-items:center;z-index:30;transform:translateY(-60px);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none}
+#ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(20,50,74,.22);display:grid;place-items:center;z-index:30;transform:translateY(-60px);transition:transform .25s;pointer-events:none}
 #ptr i{width:20px;height:20px;border-radius:50%;border:3px solid #1f6f9f;border-top-color:transparent}
 #ptr.muat i{animation:putar .7s linear infinite}
 @keyframes putar{to{transform:rotate(360deg)}}
@@ -1601,7 +1601,7 @@ html,body{overscroll-behavior-y:contain}
 (()=>{
 const nav=$('#nav'),p=document.getElementById('ptr'),ic=p.firstChild;
 let y0=null,d=0,sibuk=false;
-const taruh=v=>{p.style.transform=`translateY(${v}px)`;p.style.opacity=v>-60?1:0};
+const taruh=v=>p.style.transform=`translateY(${v}px)`;
 addEventListener('touchstart',e=>{d=0;y0=!sibuk&&me&&page!=='form'&&scrollY<=0&&e.touches.length===1&&!e.target.closest('.toast,.harib,#tirai')?e.touches[0].clientY:null},{passive:true});
 addEventListener('touchmove',e=>{if(y0===null)return;d=Math.max(0,e.touches[0].clientY-y0);p.style.transition='none';taruh(Math.min(d*.5,80)-60);ic.style.transform=`rotate(${d*2}deg)`},{passive:true});
 const lepas=async e=>{if(y0===null)return;y0=null;p.style.transition='';ic.style.transform='';
@@ -1684,5 +1684,23 @@ const n=kids().map(k=>k.nama);h.dataset.judul='Yuk cek perkembangan '+(n.length=
 new MutationObserver(isi).observe(m,{childList:true});isi()})();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script id="notif">
+(()=>{if(!('serviceWorker' in navigator&&'PushManager' in window))return;
+const KUNCI='BHqkqrIfo0ohcbKs42qSZ_z3ie1shKQlWUNdJHPjs0WMgYTnj88FnYkKAsc7b7um8Cn5UiWfcL657TZpbYtMO7I',m=document.getElementById('main');
+const daftar=async()=>{const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+ const sub=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(KUNCI.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))});
+ const{error}=await sb.from('push_sub').upsert({endpoint:sub.endpoint,user_id:me.id,sub:sub.toJSON()});if(error)throw error};
+let sudah=null;
+const cek=()=>{if(!me||me.role!=='ortu')return;
+ if(Notification.permission==='granted'){if(sudah!==me.id){sudah=me.id;daftar().catch(()=>sudah=null)}return}
+ if(page!=='home'||Notification.permission==='denied'||document.getElementById('izin'))return;
+ const b=document.createElement('button');b.id='izin';b.type='button';b.className='primary';b.style.marginBottom='12px';b.textContent='Aktifkan notifikasi laporan';
+ b.onclick=async()=>{if(await Notification.requestPermission()!=='granted')return b.remove();
+  try{await daftar();sudah=me.id;b.remove();toast('Notifikasi aktif')}catch(_){toast('Notifikasi belum bisa diaktifkan.',true)}};
+ m.prepend(b)};
+new MutationObserver(cek).observe(m,{childList:true});cek();
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){sudah=null;navigator.serviceWorker.getRegistration().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe())}});
+})();
+</script>
 </body>
 </html>

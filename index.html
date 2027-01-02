@@ -1142,6 +1142,43 @@ button:not(:disabled):active,.primary:not(:disabled):active,summary.haris:active
 @keyframes masukb{from{transform:translate(-50%,-50%) translateY(15px) scale(.85);opacity:0}to{transform:translate(-50%,-50%) translateY(0) scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.toast .pop,.hari[open]>.harib{animation:none!important;transition:none}}
 </style>
+<style id="viz">
+/* Visualisasi data lembut. Hapus blok ini untuk kembali ke tampilan grafik lama. */
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+@keyframes isiRing{from{--p:0}}
+@keyframes isiBar{from{width:0}}
+@keyframes muncul-viz{from{opacity:0;transform:translateY(8px)}}
+.ring{background:conic-gradient(#5DB4E8 calc(var(--p)*1%),#DFE7EE 0);animation:isiRing .85s ease-out}
+.ring b{width:78px;height:78px;background:#fff;color:#1C2D3B;font:600 22px Fredoka,sans-serif}
+.kc .bar{height:10px;border-radius:999px;background:#E3EAF0;overflow:hidden}
+.kc .bar i{display:block;height:100%;border-radius:999px;background:#A9D9F5;animation:isiBar .8s ease-out}
+.stats b{font-family:Fredoka,sans-serif}
+#main>.card.viz,#main>.card.viz:hover{background:#FFFBF2!important;border:1px solid #F0E9D8;border-radius:24px;padding:18px 16px;margin-bottom:14px;color:#1C2D3B;max-width:640px;animation:muncul-viz .4s ease-out;transition:box-shadow .2s,transform .2s}
+@media(hover:hover){#main>.card.viz:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(28,45,59,.09)}}
+.viz h3{font-family:Fredoka,sans-serif;font-weight:600;color:#1C2D3B;margin:0 0 4px}
+.viz .pb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:16px 0 0;font-size:14px;color:#1C2D3B}
+.viz .pb>b{font:600 16px Fredoka,sans-serif;text-align:right}
+.viz .pb>div{grid-column:1/-1;height:11px;border-radius:999px;background:#E6EDF3;overflow:hidden}
+.viz .pb i{display:block;height:100%;border-radius:999px;animation:isiBar .8s ease-out}
+.viz .pb>small{grid-column:1/-1;color:#5F7385;font-size:12px;font-weight:500;line-height:1.4}
+.viz .wstrip{gap:4px}
+.viz .dy{justify-content:space-between;padding:5px 1px 4px;border-radius:12px;transition:background .2s,transform .15s}
+.viz .dy.ada{background:#E4F2FC}
+.viz .dy small{color:#5F7385;font-size:12px}
+.viz .dy.ada small{color:#1C2D3B}
+.viz .dy svg,.viz .nod{max-width:34px}
+.viz .dy>svg{background-size:contain}
+.viz .nod{background:#F3F6F8;border:1.5px dashed #CDD9E3}
+@media(hover:hover){.viz .dy.ada:hover{background:#D3EAFA}}
+.viz .dy.ada:active{transform:scale(.95)}
+.viz .bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.viz .bk>div{display:flex;align-items:center;gap:8px;padding:10px;border-radius:16px;background:#FFF3D1;border:1px solid #F3E0A6;font-size:13px;font-weight:600;line-height:1.3}
+.viz .bk span{flex:1;min-width:0}
+.viz .bk b{font:600 16px Fredoka,sans-serif}
+.viz .bk svg{flex:none}
+.viz .bk svg path{fill:#FFD66B;stroke:#B98A1F}
+@media(prefers-reduced-motion:reduce){.ring,.kc .bar i,.viz .pb i,#main>.card.viz{animation:none!important}#main>.card.viz,.viz .dy{transition:none}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ISI DUA BARIS INI (lihat PANDUAN.md). Kunci anon boleh publik; kunci service_role JANGAN dipakai di sini.
@@ -1211,7 +1248,7 @@ const star=(z=18)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" aria-hid
 const BINTANG=['Rajin bertanya','Hebat hari ini','Makin lancar','Teman yang baik','Mandiri','Pantang menyerah'];
 const bintangPick=()=>`<div class="chips"><label><input type="radio" name="bintang" value="" checked><span>Tanpa bintang</span></label>${BINTANG.map(b=>`<label><input type="radio" name="bintang" value="${b}"><span>${b}</span></label>`).join('')}</div>`;
 const MAPEL=['IPAS','Matematika','Basa Sunda','Bahasa Indonesia','Bahasa Inggris','PAI','SBDP'];
-const MC={'IPAS':['#9ccdf0','#12324f'],'Matematika':['#5a9fdf','#0b2e47'],'Basa Sunda':['#bfe3f7','#12324f'],'Bahasa Indonesia':['#3f7fc4','#ffffff'],'Bahasa Inggris':['#2a5683','#ffffff'],'PAI':['#7bb6e8','#0b2e47'],'SBDP':['#336699','#ffffff'],'Lainnya':['#c9d6e3','#2b3f55']};
+const MC={'IPAS':['#A9D9F5','#1C2D3B'],'Matematika':['#FFD49B','#1C2D3B'],'Basa Sunda':['#B9DFC6','#1C2D3B'],'Bahasa Indonesia':['#D8C7F2','#1C2D3B'],'Bahasa Inggris':['#F5C5C5','#1C2D3B'],'PAI':['#F6E3A1','#1C2D3B'],'SBDP':['#B5E2E0','#1C2D3B'],'Lainnya':['#D5DEE6','#1C2D3B']};
 const mc=m=>MC[m]||MC.Lainnya;
 let cards=[];
 function drawCards(){const e=$('#cards');if(!e)return;
@@ -1300,14 +1337,14 @@ function progView(){const ks=kids();if(!ks.length)return empty('Belum ada anak t
  const fokus=n?Math.round(rs.reduce((a,r)=>a+r.fokus,0)/n/5*100):0,cap=(()=>{const c=rs.flatMap(r=>r.mapel);return c.length?Math.round(c.filter(m=>m.capaian==='Tercapai').length/c.length*100):0})(),mood=p(r=>['Senang','Ceria','Tenang'].includes(r.mood));
  const[y,x]=selMon.split('-').map(Number),off=(new Date(Date.UTC(y,x-1,1)).getUTCDay()+6)%7,dim=new Date(Date.UTC(y,x,0)).getUTCDate(),filled=new Set(rs.map(r=>r.tgl)).size;
  let cal=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<div class="dy"><small>${d}</small></div>`).join('')+'<span></span>'.repeat(off);
- for(let d=1;d<=dim;d++){const dt=selMon+'-'+String(d).padStart(2,'0'),r=rs.find(q=>q.tgl===dt);cal+=`<div class="dy">${r?face(r.mood,42):'<span class="nod"></span>'}<small>${d}</small></div>`}
- const B=(t,v,c)=>`<div class="pb"><span>${t}</span><div><i style="width:${v}%;background:${c}"></i></div><span>${v}%</span></div>`;
+ for(let d=1;d<=dim;d++){const dt=selMon+'-'+String(d).padStart(2,'0'),r=rs.find(q=>q.tgl===dt);cal+=`<div class="dy${r?' ada':''}">${r?face(r.mood,42):'<span class="nod"></span>'}<small>${d}</small></div>`}
+ const B=(t,v,c,ket)=>`<div class="pb"><span>${t}</span><b>${v}%</b><div><i style="width:${v}%;background:${c}"></i></div><small>${ket}</small></div>`;
  return `<h2 class="ph">Progres<small>Pilih bulan untuk melihat ringkasannya</small></h2>${ks.length>1?`<div class="kids">${ks.map(k=>`<button data-kid2="${k.id}" aria-pressed="${k.id===selKid}">${esc(k.nama)}</button>`).join('')}</div>`:''}
  <div class="kids" role="group" aria-label="Pilih bulan">${ms.map(m=>`<button data-mo="${m}" aria-pressed="${m===selMon}">${lbl(m)}</button>`).join('')}</div>
- <div class="card"><h3>${nm(selMon)}</h3><small style="color:var(--mute)">${filled} hari ada laporan · ${n} laporan</small><div class="wstrip">${cal}</div></div>
- ${(()=>{const g={};rs.forEach(r=>r.mapel.forEach(m=>{const o=g[m.mapel]=g[m.mapel]||{n:0,t:0,mnt:0};o.n++;o.mnt+=(+m.durasi||0);if(m.capaian==='Tercapai')o.t++}));const k=MAPEL.concat('Lainnya').filter(x=>g[x]);return k.length?`<div class="card"><h3>Per mata pelajaran</h3>${k.map(x=>{const o=g[x],pc=Math.round(o.t/o.n*100),[bg]=mc(x);return `<div class="pb" style="grid-template-columns:130px 1fr 42px"><span>${x}</span><div><i style="width:${pc}%;background:${bg}"></i></div><span>${pc}%</span></div><small style="color:var(--mute);display:block;margin:-6px 0 6px">${o.n} kali · ${o.mnt} menit · ${o.t} dari ${o.n} tercapai</small>`}).join('')}</div>`:''})()}
- <div class="card"><h3>Bintang</h3>${(()=>{const c={};rs.forEach(r=>{if(r.bintang)c[r.bintang]=(c[r.bintang]||0)+1});const k=Object.keys(c);return k.length?`<div class="tags" style="margin-top:8px">${k.map(b=>`<span class="bt">${star(16)}${esc(b)} ×${c[b]}</span>`).join('')}</div>`:'<p style="color:var(--mute);margin:6px 0 0">Belum ada bintang di bulan ini.</p>'})()}</div>
- <div class="card"><h3>Per aspek</h3>${n?B('Fokus',fokus,'#9ccdf0')+B('Capaian',cap,'#5a9fdf')+B('Suasana hati',mood,'#336699'):'<p style="color:var(--mute)">Belum ada laporan di bulan ini.</p>'}<small style="color:var(--mute)">Capaian: persentase mata pelajaran berstatus tercapai. Suasana hati: persentase hari senang, ceria, atau tenang.</small></div>`}
+ <div class="card viz"><h3>${nm(selMon)}</h3><small style="color:var(--mute)">${filled} hari ada laporan · ${n} laporan</small><div class="wstrip">${cal}</div></div>
+ ${(()=>{const g={};rs.forEach(r=>r.mapel.forEach(m=>{const o=g[m.mapel]=g[m.mapel]||{n:0,t:0,mnt:0};o.n++;o.mnt+=(+m.durasi||0);if(m.capaian==='Tercapai')o.t++}));const k=MAPEL.concat('Lainnya').filter(x=>g[x]);return k.length?`<div class="card viz"><h3>Per mata pelajaran</h3>${k.map(x=>{const o=g[x],pc=Math.round(o.t/o.n*100),[bg]=mc(x);return `<div class="pb"><span>${x}</span><b>${pc}%</b><div><i style="width:${pc}%;background:${bg}"></i></div><small>${o.n} kali · ${o.mnt} menit · ${o.t} dari ${o.n} tercapai</small></div>`}).join('')}</div>`:''})()}
+ <div class="card viz"><h3>Bintang</h3>${(()=>{const c={};rs.forEach(r=>{if(r.bintang)c[r.bintang]=(c[r.bintang]||0)+1});const k=Object.keys(c);return k.length?`<div class="bk">${k.map(b=>`<div>${star(26)}<span>${esc(b)}</span><b>×${c[b]}</b></div>`).join('')}</div>`:'<p style="color:var(--mute);margin:6px 0 0">Belum ada bintang di bulan ini.</p>'})()}</div>
+ <div class="card viz"><h3>Per aspek</h3>${n?B('Fokus',fokus,'#A9D9F5','Rata-rata skor fokus dari skala 1 sampai 5.')+B('Capaian',cap,'#B9DFC6','Mata pelajaran berstatus tercapai.')+B('Suasana hati',mood,'#FFD49B','Laporan dengan suasana hati senang, ceria, atau tenang.'):'<p style="color:var(--mute)">Belum ada laporan di bulan ini.</p>'}</div>`}
 function profView(){const ks=kids(),n=me.role==='admin'?USERS.length:ks.reduce((a,k)=>a+kr(k.id).length,0);
  return `<div style="text-align:center;margin:10px 0 16px"><div class="av big">${inisial(me.nama)}</div><h2>${esc(me.nama)}</h2><small style="color:var(--mute)">${ROLE[me.role]}${me.role==='wali'?' · kelas '+esc(me.kelas):''}</small></div>
  <div class="stats" style="grid-template-columns:1fr 1fr"><div><b>${me.role==='admin'?USERS.length:ks.length}</b><small>${me.role==='admin'?'Pengguna':'Anak'}</small></div><div><b>${me.role==='admin'?KIDS.length:n}</b><small>${me.role==='admin'?'Anak terdaftar':'Laporan'}</small></div></div>

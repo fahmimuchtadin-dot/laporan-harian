@@ -1185,6 +1185,16 @@ button:not(:disabled):active,.primary:not(:disabled):active,summary.haris:active
 .tgt p{margin:6px 0;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
 .tgt .obs{margin:8px 0}.tgt .obs small{font-weight:700;color:#5F7385}
 .tarsip summary{cursor:pointer;color:#5F7385;padding:10px 0}
+.tsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.tsum>div{background:#F3F6F8;border-radius:16px;padding:10px;color:#1C2D3B}
+.tsum>div:first-child{grid-column:1/-1}
+.tsum b{display:block;font:600 22px Fredoka,sans-serif}.tsum small{font-size:12px}
+.tm{border-bottom:1px solid #E6EDF3;padding:12px 0}
+.tm>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;cursor:pointer;list-style:none;font-weight:700}
+.tm>summary b{font:600 16px Fredoka,sans-serif}
+.tm>summary small{grid-column:1/-1;font-weight:500;font-size:12px;color:#5F7385}
+.tm>.tgt{margin-left:8px}
+.sb{grid-column:1/-1;display:flex;height:11px;border-radius:999px;overflow:hidden;background:#E6EDF3}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1227,7 +1237,7 @@ function repCard(r){const k=KIDS.find(x=>x.id===r.anak);
  return `<article class="card"><div class="rep-head"><h3>${esc(k.nama)}</h3><time>${fmt(r.tgl)}</time></div>${r.bintang?`<div class="bt">${star(18)}${esc(r.bintang)}</div>`:''}
  <div class="sec"><h4>Kegiatan belajar</h4>${r.mapel.map(m=>mapelKartu(r,m)).join('')}</div>
  <div class="sec"><h4>Observasi harian</h4><div class="tags"><span class="tag" style="display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 4px">${face(r.mood,28)}Suasana hati: ${esc(r.mood)}</span><span class="tag">Fokus ${r.fokus}/5</span></div>${[["Sosial",r.sosial],["Kemandirian",r.mandiri],["Catatan",r.catO]].map(([t,v])=>`<div class="obs"><small>${t}</small><p>${esc(v)}</p></div>`).join("")}</div>
- ${!r.foto.length&&r.lewat?gone(r):r.foto.length?`<div class="sec"><h4>Dokumentasi</h4><div class="pics">${r.foto.map(f=>`<figure class="pic" style="margin:0">${f.src?`<img src="${f.src}" alt="${esc(f.cap)}">`:`<div class="ph2" aria-hidden="true">▣</div>`}<div>${esc(f.cap)}</div></figure>`).join('')}</div><small class="gn">Foto dihapus otomatis ${fmt(exp(r))}.</small></div>`:''}${rxBlok(r)}${me&&me.role==='pendamping'&&r.by===me.id?`<button class="sm" style="margin-top:12px" data-act="editlap" data-id="${r.id}">Ubah laporan</button>`:''}</article>`}
+ ${!r.foto.length&&r.lewat?gone(r):r.foto.length?`<div class="sec"><h4>Dokumentasi</h4><div class="pics">${r.foto.map(f=>`<figure class="pic" style="margin:0">${f.src?`<img src="${f.src}" alt="${esc(f.cap)}">`:`<div class="ph2" aria-hidden="true">▣</div>`}<div>${esc(f.cap)}</div></figure>`).join('')}</div><small class="gn">Foto dihapus otomatis ${fmt(exp(r))}.</small></div>`:''}${rxBlok(r)}${me&&me.role==='pendamping'&&r.by===me.id?`<button class="sm" style="margin-top:12px" data-act="editlap" data-id="${r.id}">Ubah laporan</button> <button class="sm d" style="margin-top:12px" data-act="hapuslap" data-id="${r.id}">Hapus laporan</button>`:''}</article>`}
 function pet(c,s){const b=c==='none'?'':`<path d="M4 98V56Q4 18 60 18Q116 18 116 56V98Z" fill="${c}"/>`;return `<svg viewBox="0 0 120 100" width="${s}" height="${Math.round(s*5/6)}" aria-hidden="true">${b}<ellipse cx="55" cy="13" rx="8" ry="5.5" fill="#fffbe9"/><ellipse cx="65" cy="10" rx="6" ry="4.5" fill="#fffbe9"/><g fill="none" stroke="#3b4170" stroke-width="4.5" stroke-linecap="round"><path d="M26 33Q36 26 48 33"/><path d="M72 33Q84 26 94 33"/></g><circle cx="35" cy="60" r="23" fill="#fff"/><circle cx="85" cy="60" r="23" fill="#fff"/><circle cx="37" cy="62" r="13" fill="#3b4170"/><circle cx="83" cy="62" r="13" fill="#3b4170"/><circle cx="32" cy="56" r="4.5" fill="#fff"/><circle cx="78" cy="56" r="4.5" fill="#fff"/><circle cx="55" cy="92" r="2.2" fill="#3b4170"/><circle cx="65" cy="92" r="2.2" fill="#3b4170"/></svg>`}
 const eyes2=()=>`<svg viewBox="0 0 70 38" width="64" height="35" aria-hidden="true"><g fill="none" stroke="#3b4170" stroke-width="3" stroke-linecap="round"><path d="M6 8Q16 2 27 8"/><path d="M43 8Q54 2 64 8"/></g><circle cx="19" cy="23" r="13" fill="#fff"/><circle cx="51" cy="23" r="13" fill="#fff"/><circle cx="20" cy="24" r="7.5" fill="#3b4170"/><circle cx="50" cy="24" r="7.5" fill="#3b4170"/><circle cx="17" cy="21" r="2.6" fill="#fff"/><circle cx="47" cy="21" r="2.6" fill="#fff"/></svg>`;
 function face(k,s){
@@ -1254,8 +1264,8 @@ const gone=r=>`<div class="sec"><h4>Dokumentasi</h4><p style="color:var(--mute)"
 const star=(z=18)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#bfe6fa" stroke="#3f8fc2" stroke-width="1" stroke-linejoin="round"/></svg>`;
 const BINTANG=['Rajin bertanya','Hebat hari ini','Makin lancar','Teman yang baik','Mandiri','Pantang menyerah'];
 const bintangPick=()=>`<div class="chips"><label><input type="radio" name="bintang" value="" checked><span>Tanpa bintang</span></label>${BINTANG.map(b=>`<label><input type="radio" name="bintang" value="${b}"><span>${b}</span></label>`).join('')}</div>`;
-const MAPEL=['IPAS','Matematika','Basa Sunda','Bahasa Indonesia','Bahasa Inggris','PAI','SBDP'];
-const MC={'IPAS':['#A9D9F5','#1C2D3B'],'Matematika':['#FFD49B','#1C2D3B'],'Basa Sunda':['#B9DFC6','#1C2D3B'],'Bahasa Indonesia':['#D8C7F2','#1C2D3B'],'Bahasa Inggris':['#F5C5C5','#1C2D3B'],'PAI':['#F6E3A1','#1C2D3B'],'SBDP':['#B5E2E0','#1C2D3B'],'Lainnya':['#D5DEE6','#1C2D3B']};
+const MAPEL=['IPAS','Matematika','Basa Sunda','Bahasa Indonesia','Bahasa Inggris','PAI','SBDP','Olahraga'];
+const MC={'IPAS':['#A9D9F5','#1C2D3B'],'Matematika':['#FFD49B','#1C2D3B'],'Basa Sunda':['#B9DFC6','#1C2D3B'],'Bahasa Indonesia':['#D8C7F2','#1C2D3B'],'Bahasa Inggris':['#F5C5C5','#1C2D3B'],'PAI':['#F6E3A1','#1C2D3B'],'SBDP':['#B5E2E0','#1C2D3B'],'Lainnya':['#D5DEE6','#1C2D3B'],'Olahraga':['#CDE8A8','#1C2D3B']};
 const mc=m=>MC[m]||MC.Lainnya;
 let cards=[];
 function drawCards(){const e=$('#cards');if(!e)return;
@@ -1356,7 +1366,9 @@ function progView(){const ks=kids();if(!ks.length)return empty('Belum ada anak t
  let cal=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<div class="dy"><small>${d}</small></div>`).join('')+'<span></span>'.repeat(off);
  for(let d=1;d<=dim;d++){const dt=selMon+'-'+String(d).padStart(2,'0'),r=rs.find(q=>q.tgl===dt);cal+=`<div class="dy${r?' ada':''}">${r?face(r.mood,42):'<span class="nod"></span>'}<small>${d}</small></div>`}
  const B=(t,v,c,ket)=>`<div class="pb"><span>${t}</span><b>${v}%</b><div><i style="width:${v}%;background:${c}"></i></div><small>${ket}</small></div>`;
- return `<h2 class="ph">Progres<small>Pilih bulan untuk melihat ringkasannya</small></h2>${ks.length>1?`<div class="kids">${ks.map(k=>`<button data-kid2="${k.id}" aria-pressed="${k.id===selKid}">${esc(k.nama)}</button>`).join('')}</div>`:''}
+ return `<h2 class="ph">Progres<small>Target belajar anak dan ringkasan laporan bulanan</small></h2><div class="kids" role="group" aria-label="Pilih anak">${ks.map(k=>`<button data-kid2="${k.id}" aria-pressed="${k.id===selKid}">${esc(k.nama)}</button>`).join('')}</div>
+ ${progTarget(selKid)}
+ <div class="st">Laporan bulanan</div>
  <div class="kids" role="group" aria-label="Pilih bulan">${ms.map(m=>`<button data-mo="${m}" aria-pressed="${m===selMon}">${lbl(m)}</button>`).join('')}</div>
  <div class="card viz"><h3>${nm(selMon)}</h3><small style="color:var(--mute)">${filled} hari ada laporan · ${n} laporan</small><div class="wstrip">${cal}</div></div>
  ${(()=>{const g={};rs.forEach(r=>r.mapel.forEach(m=>{const o=g[m.mapel]=g[m.mapel]||{n:0,t:0,mnt:0};o.n++;o.mnt+=(+m.durasi||0);if(m.capaian==='Tercapai')o.t++}));const k=MAPEL.concat('Lainnya').filter(x=>g[x]);return k.length?`<div class="card viz"><h3>Per mata pelajaran</h3>${k.map(x=>{const o=g[x],pc=Math.round(o.t/o.n*100),[bg]=mc(x);return `<div class="pb"><span>${x}</span><b>${pc}%</b><div><i style="width:${pc}%;background:${bg}"></i></div><small>${o.n} kali · ${o.mnt} menit · ${o.t} dari ${o.n} tercapai</small></div>`}).join('')}</div>`:''})()}
@@ -1402,15 +1414,34 @@ async function loadTargets(){
  const{data,error}=await sb.from('target_pembelajaran').select('id,anak_id,mapel,judul,deskripsi,diarsipkan_pada,observasi_target(id,laporan_mapel_id,status,catatan,bukti,created_at,laporan_mapel(laporan(tanggal)))').order('id');
  targets=error?null:(data||[])}
 const tglObs=o=>o.laporan_mapel?.laporan?.tanggal||o.created_at.slice(0,10);
-function targetKartu(t){const h=[...(t.observasi_target||[])].sort((a,b)=>tglObs(b).localeCompare(tglObs(a))||b.created_at.localeCompare(a.created_at)),st=h[0]?.status;
+const riwayat=t=>[...(t.observasi_target||[])].sort((a,b)=>tglObs(b).localeCompare(tglObs(a))||b.created_at.localeCompare(a.created_at)||b.id-a.id);
+const ST=[['Tercapai','#B9DFC6'],['Sebagian','#FFD49B'],['Belum tercapai','#F5C5C5'],['Belum diobservasi','#D5DEE6']];
+const statusKini=t=>riwayat(t)[0]?.status||'Belum diobservasi';
+let fMapel='',fStatus='';
+function progTarget(anak){
+ const kepala='<h3>Target belajar</h3>';
+ if(!targets)return `<div class="card viz">${kepala}<p class="gn">Target belum bisa dimuat. Tarik layar ke bawah untuk mencoba lagi.</p></div>`;
+ const aktif=targets.filter(t=>t.anak_id===anak&&!t.diarsipkan_pada);
+ if(!aktif.length)return `<div class="card viz">${kepala}<p class="gn">Belum ada target aktif untuk anak ini.</p></div>`;
+ const ada=MAPEL.concat('Lainnya').filter(m=>aktif.some(t=>t.mapel===m));if(!ada.includes(fMapel))fMapel='';
+ const dipilih=aktif.filter(t=>!fMapel||t.mapel===fMapel),hit=(l,s)=>l.filter(t=>statusKini(t)===s).length;
+ const pil=(attr,isi,cur)=>`<div class="kids">${isi.map(([v,l])=>`<button data-${attr}="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('')}</div>`;
+ const grafik=ada.filter(m=>!fMapel||m===fMapel).map(m=>{const l=aktif.filter(t=>t.mapel===m),tampil=l.filter(t=>!fStatus||statusKini(t)===fStatus);if(!tampil.length)return '';
+  const dinilai=l.length-hit(l,'Belum diobservasi'),pc=dinilai?Math.round(hit(l,'Tercapai')/dinilai*100)+'%':'–';
+  return `<details class="tm" ${fMapel||fStatus?'open':''}><summary><span>${esc(m)}</span><b>${pc}</b><div class="sb" aria-hidden="true">${ST.map(([s,c])=>`<i style="flex:${hit(l,s)};background:${c}"></i>`).join('')}</div><small>${hit(l,'Tercapai')} dari ${dinilai} yang diobservasi tercapai · ${l.length} target</small></summary>${tampil.map(t=>targetKartu(t,true)).join('')}</details>`}).join('');
+ return `${pil('fm',[['','Semua mapel'],...ada.map(m=>[m,m])],fMapel)}
+ <div class="card viz">${kepala}<div class="tsum"><div><b>${dipilih.length}</b><small>Target aktif</small></div>${ST.map(([s,c])=>`<div style="background:${c}"><b>${hit(dipilih,s)}</b><small>${s}</small></div>`).join('')}</div></div>
+ ${pil('fs',[['','Semua status'],...ST.map(([s])=>[s,s])],fStatus)}
+ <div class="card viz"><h3>Capaian target per mata pelajaran</h3><small class="gn">Status diambil dari observasi terakhir. Ketuk mata pelajaran untuk melihat targetnya.</small>${grafik||'<p class="gn">Tidak ada target dengan status itu.</p>'}</div>`}
+function targetKartu(t,baca){const h=riwayat(t),st=h[0]?.status;
  const[bg,fg]=mc(t.mapel),arsip=!!t.diarsipkan_pada;
  return `<details class="tgt"><summary><span class="tag" style="background:${bg};color:${fg}">${esc(t.mapel)}</span><b>${esc(t.judul)}</b><span class="cap ${{'Tercapai':'ok','Sebagian':'mid','Belum tercapai':'low'}[st]||''}">${st?esc(st):'Belum diobservasi'}</span></summary>
  ${t.deskripsi?`<p>${esc(t.deskripsi)}</p>`:''}${h.map(o=>`<div class="obs"><small>${esc(fmt(tglObs(o)))} · ${esc(o.status)}</small>${o.catatan?`<p>${esc(o.catatan)}</p>`:''}${o.bukti?`<p>Bukti: ${esc(o.bukti)}</p>`:''}</div>`).join('')||'<p class="gn">Belum ada riwayat observasi.</p>'}
- ${me.role==='pendamping'?`<div><button class="sm" data-act="ubahtarget" data-id="${t.id}">Ubah</button> <button class="sm" data-act="arsiptarget" data-id="${t.id}">${arsip?'Aktifkan lagi':'Arsipkan'}</button></div>`:''}</details>`}
+ ${me.role==='pendamping'&&!baca?`<div><button class="sm" data-act="ubahtarget" data-id="${t.id}">Ubah</button> <button class="sm" data-act="arsiptarget" data-id="${t.id}">${arsip?'Aktifkan lagi':'Arsipkan'}</button> <button class="sm d" data-act="hapustarget" data-id="${t.id}">Hapus</button></div>`:''}</details>`}
 function targetBlok(anak){
  if(!targets)return '<div class="card viz"><h3>Target belajar</h3><p class="gn">Target belum bisa dimuat. Tarik layar ke bawah untuk mencoba lagi.</p></div>';
  const l=targets.filter(t=>t.anak_id===anak).sort((a,b)=>MAPEL.concat('Lainnya').indexOf(a.mapel)-MAPEL.concat('Lainnya').indexOf(b.mapel)),aktif=l.filter(t=>!t.diarsipkan_pada),arsip=l.filter(t=>t.diarsipkan_pada);
- return `<div class="card viz"><h3>Target belajar</h3>${aktif.map(targetKartu).join('')||'<p class="gn">Belum ada target.</p>'}${arsip.length?`<details class="tarsip"><summary>Diarsipkan (${arsip.length})</summary>${arsip.map(targetKartu).join('')}</details>`:''}${me.role==='pendamping'?'<button class="sm" style="margin-top:10px" data-act="targetbaru">+ Target baru</button>':''}</div>`}
+ return `<div class="card viz"><h3>Target belajar</h3>${aktif.map(t=>targetKartu(t)).join('')||'<p class="gn">Belum ada target.</p>'}${arsip.length?`<details class="tarsip"><summary>Diarsipkan (${arsip.length})</summary>${arsip.map(t=>targetKartu(t)).join('')}</details>`:''}${me.role==='pendamping'?'<button class="sm" style="margin-top:10px" data-act="targetbaru">+ Target baru</button>':''}</div>`}
 function openTarget(id,mapel){const t=id?targets?.find(x=>x.id===id):null,p=$('#picker');p.dataset.lock=1;
  p.innerHTML=`<div class="pop pk" role="dialog" aria-label="Target belajar"><b>${t?'Ubah target':'Target baru'}</b>
  <label for="tm">Mata pelajaran</label><select id="tm" ${t?'disabled':''}>${MAPEL.concat('Lainnya').map(m=>`<option ${(t?t.mapel:mapel)===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
@@ -1426,6 +1457,16 @@ function simpanTarget(id){const judul=$('#tj').value.trim(),deskripsi=$('#td').v
  tulisTarget(id?sb.from('target_pembelajaran').update({judul,deskripsi}).eq('id',+id):sb.from('target_pembelajaran').insert({anak_id:page==='form'?formAnak():selKid,mapel:$('#tm').value,judul,deskripsi}),'Target disimpan')}
 function arsipTarget(id){const t=targets.find(x=>x.id===id);if(!t)return;
  tulisTarget(sb.from('target_pembelajaran').update({diarsipkan_pada:t.diarsipkan_pada?null:new Date().toISOString()}).eq('id',id),t.diarsipkan_pada?'Target aktif lagi':'Target diarsipkan')}
+function hapusTarget(id){const t=targets.find(x=>x.id===id);if(!t)return;const n=(t.observasi_target||[]).length;
+ if(confirm('Hapus target "'+t.judul+'"?'+(n?' '+n+' riwayat observasinya ikut terhapus.':'')))tulisTarget(sb.from('target_pembelajaran').delete().eq('id',id),'Target dihapus')}
+async function hapusLaporan(id){const r=reports.find(x=>x.id===id);if(!r||!confirm('Hapus laporan '+fmt(r.tgl)+'? Foto, PR, reaksi, dan observasi target di laporan ini ikut terhapus dan tidak bisa dikembalikan.'))return;
+ menyimpan=true;
+ try{const{data:f}=await sb.from('foto').select('path').eq('laporan_id',id);
+  const{error}=await sb.rpc('hapus_laporan',{p_id:id});if(error)throw error;
+  if(f?.length)await sb.storage.from('foto').remove(f.map(x=>x.path));
+  antre=antre.filter(a=>a.lap!==id);simpanAntre();
+  await Promise.all([loadReports(),loadTargets()]);render();toast('Laporan dihapus',false,'Terhapus')
+ }catch(x){toast(x.message,true,'Gagal menghapus')}finally{menyimpan=false}}
 async function loadReports(){
  const data=[];
  for(;;){const{data:d,error}=await sb.from('laporan').select('*,foto(id,path,keterangan,ukuran_byte,kedaluwarsa),laporan_mapel(*),laporan_reaksi(*)').order('tanggal',{ascending:false}).order('id',{ascending:false}).range(data.length,data.length+499);
@@ -1558,7 +1599,7 @@ function anakPage(){
 const addDay=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
 const mon=d=>addDay(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7));
 const sh=d=>new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
-const KODE={'IPAS':'IPAS','Matematika':'MTK','Basa Sunda':'SUN','Bahasa Indonesia':'IND','Bahasa Inggris':'ING','PAI':'PAI','SBDP':'SBDP','Lainnya':'LAIN'};
+const KODE={'IPAS':'IPAS','Matematika':'MTK','Basa Sunda':'SUN','Bahasa Indonesia':'IND','Bahasa Inggris':'ING','PAI':'PAI','SBDP':'SBDP','Olahraga':'OR','Lainnya':'LAIN'};
 function hariRow(r){
  const d=new Date(r.tgl+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'});
  const chips=r.mapel.map(m=>{const[bg,fg]=mc(m.mapel);return `<span class="hm" style="background:${bg};color:${fg}">${esc(KODE[m.mapel]||m.mapel)}</span>`}).join('');
@@ -1628,6 +1669,8 @@ document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.tar
  else if(d.kid){selKid=+d.kid;page='kid';render();window.scrollTo(0,0)}
  else if(d.kid2){selKid=+d.kid2;render()}
  else if(d.mo){selMon=d.mo;render()}
+ else if(d.fm!==undefined){fMapel=d.fm;render()}
+ else if(d.fs!==undefined){fStatus=d.fs;render()}
  else if(d.act==='newcode')newCode(d.id)
  else if(d.act==='closepick'){const p=$('#picker');p.hidden=true;delete p.dataset.lock}
  else if(d.act==='copycode'){try{navigator.clipboard.writeText(d.kode).then(()=>toast('Kode disalin',false,'Tersalin!'),()=>toast(d.kode))}catch(_){toast(d.kode)}}
@@ -1644,6 +1687,8 @@ document.addEventListener('click',async e=>{if(e.target.id==='picker'){if(!e.tar
  else if(d.act==='ubahtarget')openTarget(+d.id)
  else if(d.act==='simpantarget')simpanTarget(d.id)
  else if(d.act==='arsiptarget')arsipTarget(+d.id)
+ else if(d.act==='hapustarget')hapusTarget(+d.id)
+ else if(d.act==='hapuslap')hapusLaporan(+d.id)
  else if(d.act==='addmapel')openMapel()
  else if(d.act==='pilihmapel'){cards.push({mapel:d.m,topik:'',durasi:30,capaian:'Tercapai',cat:'',pr:'',tenggat:''});$('#picker').hidden=true;drawCards();saveDraft()}
  else if(d.act==='rmmapel'){cards.splice(+d.i,1);drawCards();saveDraft()}
